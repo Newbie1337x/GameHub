@@ -13,8 +13,8 @@ import org.json.JSONObject;
  */
 public class IGDBHelper {
 
-    private static final String CLIENT_ID = "REDACTED_KEY"; // Client ID
-    private static final String CLIENT_SECRET = "REDACTED_KEY"; // Client Secret
+    private static final String CLIENT_ID = EnvConfig.get("IGDB_CLIENT_ID"); // Client ID
+    private static final String CLIENT_SECRET = EnvConfig.get("IGDB_CLIENT_SECRET"); // Client Secret
 
     /**
      * Método privado que obtiene el token de acceso a la API de IGDB.

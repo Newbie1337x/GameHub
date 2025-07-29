@@ -11,7 +11,7 @@ import java.util.List; // Interfaz para colecciones ordenadas
 public class SteamHelper {
 
     // Clave de API para autenticar las solicitudes a la API de Steam, obtenida de las variables de entorno
-    private static final String apiKey = System.getenv("STEAM_API_KEY"); // No compartir!
+    private static final String apiKey = EnvConfig.get("STEAM_API_KEY"); // No compartir!
 
     /**
      * Busca el AppID de un juego en Steam basado en su título.
