@@ -4,6 +4,7 @@ import com.gamehub.core.storage.JsonConvertible;
 import com.gamehub.catalog.infrastructure.api.IGDBHelper;
 import com.gamehub.catalog.infrastructure.api.SteamHelper;
 import lombok.*;
+import com.gamehub.core.utils.ImageFormatter;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -41,7 +42,12 @@ public class Game implements JsonConvertible {
     public static void setCountID(int count) { Game.countID = count; }
 
     public void setImages() {
-        // Implementation logic
+        if (header == null && headerURL != null && !headerURL.isEmpty()) {
+            this.header = ImageFormatter.urlToIcon(headerURL);
+        }
+        if (image == null && imageURL != null && !imageURL.isEmpty()) {
+            this.image = ImageFormatter.urlToIcon(imageURL);
+        }
     }
     @Builder.Default
     private Genre genre = Genre.UNKNOWN;
@@ -66,7 +72,19 @@ public class Game implements JsonConvertible {
     private String headerURL;
     private String imageURL;
 
+    public Game() {
+        this.description = "";
+        this.favorite = false;
+        this.genre = Genre.UNKNOWN;
+        this.gameLaunches = 0;
+        this.appid = "";
+        this.appidIGDB = "";
+        this.url = "";
+        this.releaseDate = "";
+    }
+
     public Game(File path) {
+        this();
         this.path = path;
         this.id = countID++;
         this.title = getPathTitle();
@@ -90,7 +108,14 @@ public class Game implements JsonConvertible {
     public void run() {
         if (path != null && path.exists()) {
             try {
-                Desktop.getDesktop().open(path);
+                String os = System.getProperty("os.name").toLowerCase();
+                if (os.contains("win")) {
+                    ProcessBuilder pb = new ProcessBuilder("cmd.exe", "/c", "start", "", path.getAbsolutePath());
+                    pb.directory(path.getParentFile());
+                    pb.start();
+                } else {
+                    Desktop.getDesktop().open(path);
+                }
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -122,8 +147,16 @@ public class Game implements JsonConvertible {
 
     public void saveImageGame() {}
     public void saveHeader() {}
-    public void loadImageGame() {}
-    public void loadHeaderGame() {}
+    public void loadImageGame() {
+        if (image == null && imageURL != null && !imageURL.isEmpty()) {
+            this.image = ImageFormatter.urlToIcon(imageURL);
+        }
+    }
+    public void loadHeaderGame() {
+        if (header == null && headerURL != null && !headerURL.isEmpty()) {
+            this.header = ImageFormatter.urlToIcon(headerURL);
+        }
+    }
 
     @Override
     public JSONObject toJson() {
