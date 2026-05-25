@@ -1,29 +1,30 @@
 package com.gamehub.ui;
+
+import com.gamehub.core.ApplicationContext;
+import com.gamehub.identity.domain.User;
 import com.gamehub.ui.auth.LoginGUI;
 import com.gamehub.ui.library.LibraryGUI;
 import com.gamehub.ui.profile.ProfileGui;
-
-import javax.swing.border.*;
-import com.gamehub.core.Manager;
-import com.gamehub.identity.domain.User;
 import com.gamehub.core.utils.ImageFormatter;
-import com.gamehub.core.storage.JsonUtil;
 
-import java.awt.*;
-import java.awt.event.*;
-import java.util.Objects;
 import javax.swing.*;
+import javax.swing.border.MatteBorder;
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 /**
  * Main application interface.
- * Refactored to pure Java (decoupled from JFormDesigner).
+ * Decoupled from JFormDesigner and integrated with ApplicationContext.
  */
 public class MainGUI extends JFrame {
     
-    private ProfileGui profileGUI;
-    private LibraryGUI libraryGUI;
-    private Manager manager;
-    private User selectedUser;
+    private final ProfileGui profileGUI;
+    private final LibraryGUI libraryGUI;
+    private final ApplicationContext context;
+    private final User selectedUser;
     private boolean active = false; // False = Library / True = Profile
 
     // UI Components
@@ -37,20 +38,20 @@ public class MainGUI extends JFrame {
     private JPopupMenu userNameOptions;
     private JButton changeAccountButton;
 
-    public MainGUI(Manager manager, User selectedUser) {
+    public MainGUI(ApplicationContext context, User selectedUser) {
         this.selectedUser = selectedUser;
-        this.manager = manager;
+        this.context = context;
         
         initComponents();
         
-        libraryGUI = new LibraryGUI(selectedUser);
-        profileGUI = new ProfileGui(manager, selectedUser);
+        libraryGUI = new LibraryGUI(context, selectedUser);
+        profileGUI = new ProfileGui(context, selectedUser);
 
         container.add(libraryGUI, "Library");
         container.add(profileGUI, "Profile");
         userNameText.setText(selectedUser.getName());
 
-        ImageIcon imageIcon = new ImageIcon("gamhub2.png");
+        ImageIcon imageIcon = new ImageIcon(getClass().getResource("/gamhub2.png"));
         this.setIconImage(imageIcon.getImage());
 
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -59,7 +60,7 @@ public class MainGUI extends JFrame {
         
         if (selectedUser.getProfileImage() != null) {
             this.profileImage.setIcon(ImageFormatter.upscaleIco(
-                selectedUser.getProfileImage(), profileImage.getWidth(), profileImage.getHeight()));
+                selectedUser.getProfileImage(), 20, 20));
         }
     }
 
@@ -71,7 +72,7 @@ public class MainGUI extends JFrame {
     }
 
     private void profileButtonMouseClicked(MouseEvent e) {
-        profileGUI.updateProfile(manager);
+        profileGUI.updateProfile();
         ((CardLayout)container.getLayout()).show(container, "Profile");
         profileButton.setForeground(new Color(0x1a99eb));
         libraryButton.setForeground(Color.white);
@@ -106,17 +107,16 @@ public class MainGUI extends JFrame {
         userNameOptions.show(e.getComponent(), e.getX(), e.getY());
     }
 
-    private void changeAccountButtonMouseClicked(MouseEvent e) {
-        manager.saveModifiedUser(selectedUser);
+    private void changeAccountButtonMouseClicked() {
+        context.getAuthService().update(selectedUser);
+        context.saveState();
         this.dispose();
-        LoginGUI login = new LoginGUI(manager);
-        login.setVisible(true);
+        new LoginGUI(context).setVisible(true);
     }
 
-    private void thisWindowClosing(WindowEvent e) {
-        manager.saveModifiedUser(selectedUser);
-        JsonUtil.guardar("manager.json", manager.toJson());
-        manager.saveAllImages();
+    private void thisWindowClosing() {
+        context.getAuthService().update(selectedUser);
+        context.saveState();
     }
 
     private void initComponents() {
@@ -130,16 +130,14 @@ public class MainGUI extends JFrame {
         userNameOptions = new JPopupMenu();
         changeAccountButton = new JButton(" Change Account... ");
 
-        // Window Setup
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                thisWindowClosing(e);
+                thisWindowClosing();
             }
         });
         var contentPane = getContentPane();
 
-        // Components Configuration
         libraryButton.setFont(new Font("Inter", Font.BOLD, 18));
         libraryButton.setBorder(null);
         libraryButton.setContentAreaFilled(false);
@@ -168,7 +166,6 @@ public class MainGUI extends JFrame {
             public void mouseExited(MouseEvent e) { profileButtonMouseExited(e); }
         });
 
-        // User Panel
         userNameText.setForeground(new Color(0x1a99eb));
         userNameText.setFont(new Font("Inter", Font.BOLD, 12));
         userNameText.setBounds(95, 0, 86, 24);
@@ -189,10 +186,9 @@ public class MainGUI extends JFrame {
         layeredPane1.add(userNameButton, JLayeredPane.PALETTE_LAYER);
 
         changeAccountButton.setBorder(new MatteBorder(0, 1, 0, 1, new Color(0x1a99eb)));
-        changeAccountButton.addActionListener(e -> changeAccountButtonMouseClicked(null));
+        changeAccountButton.addActionListener(e -> changeAccountButtonMouseClicked());
         userNameOptions.add(changeAccountButton);
 
-        // Main Layout
         contentPane.setLayout(new BorderLayout());
         
         JPanel headerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));

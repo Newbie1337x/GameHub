@@ -1,23 +1,25 @@
 package com.gamehub.ui.library;
-import com.gamehub.identity.domain.User;
 
-import com.gamehub.catalog.domain.Genre;
 import com.gamehub.catalog.domain.Game;
+import com.gamehub.catalog.domain.Genre;
+import com.gamehub.core.ApplicationContext;
 import net.miginfocom.swing.MigLayout;
 
-import java.awt.*;
-import java.awt.event.*;
-import java.io.File;
 import javax.swing.*;
-import javax.swing.border.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseEvent;
+import java.io.File;
 
 /**
  * Dialog for managing game information.
- * Refactored to pure Java using MigLayout.
+ * Refactored to use ApplicationContext and LibraryService.
  */
 public class GameGUI extends JDialog {
 
     private final LibraryGUI libraryGUI;
+    private final ApplicationContext context;
+    private final Game initialGame;
 
     // UI Components
     private JTextField pathField;
@@ -31,27 +33,33 @@ public class GameGUI extends JDialog {
     private JButton okButton;
     private JButton cancelButton;
 
-    public GameGUI(Game selectedGame, LibraryGUI libraryGUI) {
+    public GameGUI(ApplicationContext context, Game selectedGame, LibraryGUI libraryGUI) {
+        this.context = context;
+        this.initialGame = selectedGame;
         this.libraryGUI = libraryGUI;
+        
         initComponents();
         if (selectedGame != null) {
             setLabels(selectedGame);
         }
     }
 
-    public GameGUI(LibraryGUI libraryGUI) {
-        this(null, libraryGUI);
+    public GameGUI(ApplicationContext context, LibraryGUI libraryGUI) {
+        this(context, null, libraryGUI);
     }
 
-    private void cancelButtonMouseClicked(MouseEvent e) {
+    private void cancelButtonMouseClicked() {
         dispose();
     }
 
-    private void searchPathButtonMouseClicked(MouseEvent e) {
+    private void searchPathButtonMouseClicked() {
         JFileChooser chooser = new JFileChooser();
         chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
         if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            setLabels(chooser.getSelectedFile());
+            File selectedFile = chooser.getSelectedFile();
+            Game tempGame = context.getLibraryService().createGameFromFile(selectedFile);
+            setLabels(tempGame);
+            pathField.setText(selectedFile.getAbsolutePath());
         }
     }
 
@@ -61,22 +69,11 @@ public class GameGUI extends JDialog {
         descriptionField.setText(game.getDescription());
         igdbField.setText(game.getAppidIGDB());
         steamField.setText(game.getAppid());
-        pathField.setText(game.getPath().getAbsolutePath());
+        pathField.setText(game.getPath() != null ? game.getPath().getAbsolutePath() : "");
         genreBox.setSelectedItem(game.getGenre());
     }
 
-    private void setLabels(File file) {
-        pathField.setText(file.getAbsolutePath());
-        Game game = new Game(file);
-        descriptionField.setText(game.getDescription());
-        titleField.setText(game.getTitle());
-        releaseField.setText(game.getReleaseDate());
-        igdbField.setText(game.getAppidIGDB());
-        steamField.setText(game.getAppid());
-        genreBox.setSelectedItem(game.getGenre());
-    }
-
-    private void okButtonMouseClicked(MouseEvent e) {
+    private void okButtonMouseClicked() {
         Game game = new Game();
         game.setTitle(titleField.getText());
         game.setReleaseDate(releaseField.getText());
@@ -85,30 +82,31 @@ public class GameGUI extends JDialog {
         game.setAppid(steamField.getText());
         game.setPath(new File(pathField.getText()));
         game.setGenre((Genre) genreBox.getSelectedItem());
+        
+        // Finalize metadata extraction
         game.setIcon(game.extractIcon());
         game.setImages();
 
-        if (game.equals(libraryGUI.selectedGame)) {
-            libraryGUI.user.deleteGame(game);
-            libraryGUI.gamesListModel.remove(libraryGUI.gamesListModel.indexOf(game));
+        if (initialGame != null) {
+            context.getLibraryService().removeGame(libraryGUI.user, initialGame);
         }
+        
         libraryGUI.addGame(game);
         dispose();
     }
 
     private void initComponents() {
-        setTitle("Game Details");
+        setTitle(initialGame == null ? "Add New Game" : "Modify Game");
         setModal(true);
         setResizable(true);
         setLayout(new BorderLayout());
 
         JPanel contentPanel = new JPanel(new MigLayout("wrap 2, fillx, insets 15", "[][grow]"));
         
-        // Components
         pathField = new JTextField();
         pathField.setEditable(false);
         searchPathButton = new JButton("...");
-        searchPathButton.addActionListener(this::searchPathButtonMouseClicked);
+        searchPathButton.addActionListener(e -> searchPathButtonMouseClicked());
 
         titleField = new JTextField();
         steamField = new JTextField();
@@ -123,7 +121,6 @@ public class GameGUI extends JDialog {
         genreBox = new JComboBox<>(Genre.values());
         genreBox.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        // Adding to layout
         contentPanel.add(new JLabel("File Path:"));
         JPanel pathPanel = new JPanel(new BorderLayout(5, 0));
         pathPanel.add(pathField, BorderLayout.CENTER);
@@ -148,12 +145,11 @@ public class GameGUI extends JDialog {
         contentPanel.add(new JLabel("Description:"), "top");
         contentPanel.add(scrollPane, "growx, growy");
 
-        // Buttons
         JPanel buttonBar = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         okButton = new JButton("OK");
-        okButton.addActionListener(this::okButtonMouseClicked);
+        okButton.addActionListener(e -> okButtonMouseClicked());
         cancelButton = new JButton("Cancel");
-        cancelButton.addActionListener(this::cancelButtonMouseClicked);
+        cancelButton.addActionListener(e -> cancelButtonMouseClicked());
         
         buttonBar.add(okButton);
         buttonBar.add(cancelButton);
@@ -164,9 +160,4 @@ public class GameGUI extends JDialog {
         pack();
         setLocationRelativeTo(getParent());
     }
-
-    // Helper for action listeners (compatibility)
-    private void searchPathButtonMouseClicked(ActionEvent e) { searchPathButtonMouseClicked((MouseEvent)null); }
-    private void okButtonMouseClicked(ActionEvent e) { okButtonMouseClicked((MouseEvent)null); }
-    private void cancelButtonMouseClicked(ActionEvent e) { cancelButtonMouseClicked((MouseEvent)null); }
 }

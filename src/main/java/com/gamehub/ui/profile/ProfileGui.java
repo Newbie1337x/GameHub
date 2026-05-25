@@ -1,35 +1,30 @@
 package com.gamehub.ui.profile;
-import com.gamehub.social.domain.Feed;
 
-import com.gamehub.core.exception.NonExistObjectException;
-import com.gamehub.core.exception.UyMeLlameAmiMismoException;
-import com.gamehub.ui.AchievementCellRender;
-import com.gamehub.ui.FriendsCellRender;
-import com.gamehub.core.Manager;
-import com.gamehub.social.domain.Achievement;
+import com.gamehub.core.ApplicationContext;
+import com.gamehub.core.exception.DuplicateElementException;
+import com.gamehub.core.utils.ImageFormatter;
 import com.gamehub.catalog.domain.Game;
+import com.gamehub.social.domain.Achievement;
 import com.gamehub.social.domain.Post;
 import com.gamehub.identity.domain.User;
-import com.gamehub.core.utils.ImageFormatter;
+import com.gamehub.ui.AchievementCellRender;
+import com.gamehub.ui.FriendsCellRender;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import javax.swing.border.EtchedBorder;
 import javax.swing.border.LineBorder;
 import javax.swing.border.TitledBorder;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.File;
-import java.util.ArrayList;
 
 import static com.gamehub.core.utils.ImageFormatter.getIconFromFile;
 import static com.gamehub.core.utils.ImageFormatter.upscaleIco;
 
 /**
  * User profile interface.
- * Refactored to pure Java using MigLayout.
+ * Decoupled from JFormDesigner and integrated with ApplicationContext.
  */
 public class ProfileGui extends JPanel {
 
@@ -38,7 +33,7 @@ public class ProfileGui extends JPanel {
     protected DefaultListModel<User> friendDefaultListModel;
 
     private final User currentUser;
-    private final Manager manager;
+    private final ApplicationContext context;
     protected User currentFriend;
     protected Post selectedPost;
 
@@ -71,8 +66,8 @@ public class ProfileGui extends JPanel {
     private JPopupMenu deletePostPopup;
     private JPopupMenu deleteFriendPopup;
 
-    public ProfileGui(Manager manager, User user) {
-        this.manager = manager;
+    public ProfileGui(ApplicationContext context, User user) {
+        this.context = context;
         this.currentUser = user;
         
         achievementDefaultListModel = new DefaultListModel<>();
@@ -82,10 +77,10 @@ public class ProfileGui extends JPanel {
         initComponents();
         initDialogs();
         
-        updateProfile(manager);
+        updateProfile();
     }
 
-    public void updateProfile(Manager manager) {
+    public void updateProfile() {
         usernameNameLabel.setText(currentUser.getNickname().isEmpty() ? currentUser.getName() : currentUser.getNickname());
         descriptionLabel.setText(currentUser.getDescription());
 
@@ -95,7 +90,7 @@ public class ProfileGui extends JPanel {
         }
 
         achievementDefaultListModel.clear();
-        manager.verifyAchievements();
+        context.getAchievementService().verifyUserAchievements(currentUser);
         for (Achievement achievement : currentUser.getMyAchievements()) {
             achievementDefaultListModel.addElement(achievement);
         }
@@ -106,7 +101,7 @@ public class ProfileGui extends JPanel {
         }
 
         friendDefaultListModel.clear();
-        for (User user : manager.getUsers()) {
+        for (User user : context.getAuthService().getAllUsers()) {
             if (currentUser.searchFriend(user.getName())) {
                 friendDefaultListModel.addElement(user);
             }
@@ -265,7 +260,7 @@ public class ProfileGui extends JPanel {
             currentUser.setDescription(modifyDescriptionField.getText());
             if (imageChosen.getIcon() != null) currentUser.setProfileImage(imageChosen.getIcon());
             modifyDialog.setVisible(false);
-            updateProfile(manager);
+            updateProfile();
         });
         modifyDialog.add(apply, "span 2, right");
         modifyDialog.pack();
@@ -278,7 +273,7 @@ public class ProfileGui extends JPanel {
         addBtn.addActionListener(e -> {
             try {
                 currentUser.addFriend(addFriendField.getText());
-                updateProfile(manager);
+                updateProfile();
                 addFriendDialog.dispose();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(addFriendDialog, ex.getMessage());
@@ -296,7 +291,7 @@ public class ProfileGui extends JPanel {
         JButton sendBtn = new JButton("Post");
         sendBtn.addActionListener(e -> {
             currentUser.createPost(postField.getText());
-            updateProfile(manager);
+            updateProfile();
             postDialog.dispose();
         });
         postDialog.add(new JScrollPane(postField), "width 400:400:400, height 150:150:150, wrap");
@@ -308,7 +303,7 @@ public class ProfileGui extends JPanel {
         JMenuItem delPost = new JMenuItem("Delete Post");
         delPost.addActionListener(e -> {
             currentUser.getFeed().deletePost(selectedPost);
-            updateProfile(manager);
+            updateProfile();
         });
         deletePostPopup.add(delPost);
 
@@ -316,7 +311,7 @@ public class ProfileGui extends JPanel {
         JMenuItem delFriend = new JMenuItem("Remove Friend");
         delFriend.addActionListener(e -> {
             currentUser.deleteFriend(currentFriend.getName());
-            updateProfile(manager);
+            updateProfile();
         });
         deleteFriendPopup.add(delFriend);
     }

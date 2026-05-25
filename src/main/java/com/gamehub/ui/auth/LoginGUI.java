@@ -1,22 +1,25 @@
 package com.gamehub.ui.auth;
-import com.gamehub.ui.MainGUI;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.border.*;
+import com.gamehub.core.ApplicationContext;
 import com.gamehub.core.exception.DuplicateElementException;
 import com.gamehub.core.exception.StringTooShort;
-import com.gamehub.core.Manager;
 import com.gamehub.identity.domain.User;
+import com.gamehub.ui.MainGUI;
+
 import javax.swing.*;
+import javax.swing.border.EtchedBorder;
+import javax.swing.border.MatteBorder;
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 /**
  * Interface for user login and registration.
- * Refactored to pure Java (decoupled from JFormDesigner).
+ * Decoupled from JFormDesigner and integrated with ApplicationContext.
  */
 public class LoginGUI extends JFrame {
 
-    private Manager manager;
+    private final ApplicationContext context;
     private boolean register = false;
 
     // UI Components
@@ -33,48 +36,48 @@ public class LoginGUI extends JFrame {
     private JPasswordField passwordField1;
     private JButton backButton;
 
-    public LoginGUI(Manager manager) {
-        this.manager = manager;
+    public LoginGUI(ApplicationContext context) {
+        this.context = context;
         initComponents();
     }
 
     private static String passwordToString(char[] password) {
-        StringBuilder bd = new StringBuilder();
-        for (char c : password) {
-            bd.append(c);
-        }
-        return bd.toString();
+        return new String(password);
     }
 
-    public Manager getManager() {
-        return manager;
+    public ApplicationContext getContext() {
+        return context;
     }
 
     private void okButtonMouseClicked(MouseEvent e) {
+        String username = userField.getText();
         String password = passwordToString(passwordField1.getPassword());
-        User user = new User(userField.getText(), password);
-        MainGUI mainGUI;
-
+        
         if (register) {
             try {
-                manager.addUser(user);
-                mainGUI = new MainGUI(manager, user);
-                mainGUI.setVisible(true);
-                this.dispose();
+                User newUser = new User(username, password);
+                context.getAuthService().register(newUser);
+                navigateToMain(newUser);
             } catch (DuplicateElementException | StringTooShort x) {
-                passwordWarning.setText(x.getMessage());
-                passwordWarning.setVisible(true);
+                showError(x.getMessage());
             }
         } else {
-            if (manager.findUser(user.getName(), user.getPassword())) {
-                mainGUI = new MainGUI(manager, manager.getUserByName(user.getName()));
-                mainGUI.setVisible(true);
-                this.dispose();
-            } else {
-                passwordWarning.setText("Invalid username or password.");
-                passwordWarning.setVisible(true);
-            }
+            context.getAuthService().login(username, password).ifPresentOrElse(
+                this::navigateToMain,
+                () -> showError("Invalid username or password.")
+            );
         }
+    }
+
+    private void navigateToMain(User user) {
+        MainGUI mainGUI = new MainGUI(context, user);
+        mainGUI.setVisible(true);
+        this.dispose();
+    }
+
+    private void showError(String message) {
+        passwordWarning.setText(message);
+        passwordWarning.setVisible(true);
     }
 
     private void createAccountButtonMouseClicked(MouseEvent e) {
@@ -103,7 +106,7 @@ public class LoginGUI extends JFrame {
         rememberMeCheck = new JCheckBox("Remember me");
         okButton = new JButton();
         userField = new JTextField();
-        passwordWarning = new JLabel("Please check your password and account name and try again");
+        passwordWarning = new JLabel("Please check your password and account name");
         gamehubIcon = new JLabel();
         gamehubL = new JLabel("GAMEHUB®");
         createAccountButton = new JButton("Create a free account");
@@ -111,13 +114,10 @@ public class LoginGUI extends JFrame {
         passwordField1 = new JPasswordField();
         backButton = new JButton("<");
 
-        // Window Setup
         setResizable(false);
-        setAlwaysOnTop(true);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         var contentPane = getContentPane();
 
-        // Component Configuration
         signInL.setForeground(new Color(0x1a99eb));
         signInL.setFont(new Font("Inter", Font.BOLD, 13));
 
@@ -128,12 +128,8 @@ public class LoginGUI extends JFrame {
         okButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         okButton.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e) {
-                okButtonMouseClicked(e);
-            }
+            public void mouseClicked(MouseEvent e) { okButtonMouseClicked(e); }
         });
-
-        userField.setCursor(Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR));
 
         passwordWarning.setForeground(new Color(0xd23d41));
         passwordWarning.setVisible(false);
@@ -147,9 +143,7 @@ public class LoginGUI extends JFrame {
         createAccountButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         createAccountButton.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e) {
-                createAccountButtonMouseClicked(e);
-            }
+            public void mouseClicked(MouseEvent e) { createAccountButtonMouseClicked(e); }
         });
 
         backButton.setFont(backButton.getFont().deriveFont(backButton.getFont().getSize() + 3f));
@@ -159,12 +153,9 @@ public class LoginGUI extends JFrame {
         backButton.setVisible(false);
         backButton.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e) {
-                backButtonMouseClicked(e);
-            }
+            public void mouseClicked(MouseEvent e) { backButtonMouseClicked(e); }
         });
 
-        // Layout (GroupLayout for compatibility with existing design)
         GroupLayout layout = new GroupLayout(contentPane);
         contentPane.setLayout(layout);
         layout.setHorizontalGroup(

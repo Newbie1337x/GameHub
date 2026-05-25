@@ -1,11 +1,12 @@
 package com.gamehub.ui.library;
-import com.gamehub.catalog.domain.Genre;
 
+import com.gamehub.catalog.domain.Game;
+import com.gamehub.catalog.domain.Genre;
+import com.gamehub.core.ApplicationContext;
 import com.gamehub.core.exception.DuplicateElementException;
 import com.gamehub.core.exception.NonExistObjectException;
-import com.gamehub.ui.GameCellRender;
-import com.gamehub.catalog.domain.Game;
 import com.gamehub.identity.domain.User;
+import com.gamehub.ui.GameCellRender;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -18,13 +19,14 @@ import java.util.ArrayList;
 
 /**
  * Interface for managing the game library.
- * Refactored to pure Java using MigLayout.
+ * Refactored to use ApplicationContext and LibraryService.
  */
 public class LibraryGUI extends JPanel {
 
-    DefaultListModel<Game> gamesListModel = new DefaultListModel<>();
-    User user;
-    Game selectedGame;
+    protected final DefaultListModel<Game> gamesListModel = new DefaultListModel<>();
+    protected final ApplicationContext context;
+    protected final User user;
+    protected Game selectedGame;
 
     // UI Components
     private JList<Game> gamesList;
@@ -42,45 +44,44 @@ public class LibraryGUI extends JPanel {
     private JPopupMenu popupList;
     private JPopupMenu sortMenu;
 
-    public LibraryGUI(User user) {
+    public LibraryGUI(ApplicationContext context, User user) {
+        this.context = context;
         this.user = user;
         initComponents();
         
         gamesList.setModel(gamesListModel);
         gamesList.setCellRenderer(new GameCellRender());
 
-        for (Game game : user.getGameList()) {
-            gamesListModel.addElement(game);
-        }
+        refreshList();
     }
 
     public void addGame(Game game) {
         try {
-            user.addGame(game);
-            gamesListModel.addElement(game);
+            context.getLibraryService().addGame(user, game);
+            refreshList();
         } catch (DuplicateElementException e) {
-            JOptionPane.showMessageDialog(this, "This game already exists.", "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    private void addGameMouseClicked(MouseEvent e) {
-        GameGUI addgame = new GameGUI(this);
+    private void addGameMouseClicked() {
+        GameGUI addgame = new GameGUI(context, this);
         addgame.setVisible(true);
     }
 
     private void updateInfo() {
         if (selectedGame != null) {
             lastPlayedL.setText(selectedGame.getLastTime() != null ? selectedGame.getLastTimeFormatted() : "Never played.");
-            genreL.setText(selectedGame.getGenre() != null ? selectedGame.getGenre() : "Unknown.");
+            genreL.setText(selectedGame.getGenre() != null ? selectedGame.getGenre().toString() : "Unknown.");
             platformL.setText(selectedGame.getPlatform());
             releaseL.setText(selectedGame.getReleaseDate() != null ? selectedGame.getReleaseDate() : "Unknown.");
             descriptionL.setText(selectedGame.getDescription() != null ? selectedGame.getDescription() : "No description available.");
         }
     }
 
-    private void playButtonMouseClicked(MouseEvent e) {
+    private void playButtonMouseClicked() {
         if (selectedGame != null) {
-            selectedGame.run();
+            context.getLibraryService().launchGame(user, selectedGame);
             updateInfo();
         } else {
             JOptionPane.showMessageDialog(this, "No game selected.");
@@ -129,7 +130,7 @@ public class LibraryGUI extends JPanel {
     private void initComponents() {
         setLayout(new MigLayout("fill, insets 0", "[250:250:250][grow]", "[grow][]"));
 
-        // LEFT PANEL: List and Sort
+        // LEFT PANEL
         JPanel leftPanel = new JPanel(new MigLayout("fill, insets 5", "[grow]", "[]0[grow]"));
         
         sortButton = new JButton("Sort");
@@ -147,10 +148,9 @@ public class LibraryGUI extends JPanel {
         leftPanel.add(sortButton, "left, wrap");
         leftPanel.add(scrollList, "grow");
 
-        // RIGHT PANEL: Game Details
+        // RIGHT PANEL
         JPanel rightPanel = new JPanel(new MigLayout("fill, insets 0", "[grow]", "[300:300:300][100:100:100][grow]"));
         
-        // Header Image
         imageLayered = new JLayeredPane();
         imageL = new JLabel();
         imageL.setHorizontalAlignment(SwingConstants.CENTER);
@@ -161,13 +161,12 @@ public class LibraryGUI extends JPanel {
         shadow.setBounds(0, 0, 800, 300);
         imageLayered.add(shadow, JLayeredPane.PALETTE_LAYER);
         
-        // Stats Panel
         JPanel statsPanel = new JPanel(new MigLayout("fillx, insets 10", "[150:150:150][grow]", "[]"));
         playButton = new JButton("PLAY");
         playButton.setFont(new Font("Yu Gothic UI Light", Font.BOLD, 24));
         playButton.setBackground(new Color(0x44c335));
         playButton.setForeground(Color.white);
-        playButton.addActionListener(e -> playButtonMouseClicked(null));
+        playButton.addActionListener(e -> playButtonMouseClicked());
         
         JPanel infoGrid = new JPanel(new GridLayout(2, 4, 10, 5));
         infoGrid.setOpaque(false);
@@ -189,7 +188,6 @@ public class LibraryGUI extends JPanel {
         statsPanel.add(playButton, "growy, width 150!");
         statsPanel.add(infoGrid, "growx");
 
-        // Description
         descriptionL = new JTextArea();
         descriptionL.setEditable(false);
         descriptionL.setLineWrap(true);
@@ -210,17 +208,15 @@ public class LibraryGUI extends JPanel {
         addGame.setBorder(null);
         addGame.setContentAreaFilled(false);
         addGame.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        addGame.addActionListener(e -> addGameMouseClicked(null));
+        addGame.addActionListener(e -> addGameMouseClicked());
         
         bottomBar.add(addGamePlus);
         bottomBar.add(addGame);
 
-        // Add to main panel
         add(leftPanel, "growy");
         add(rightPanel, "grow");
         add(bottomBar, "span 2, growx");
 
-        // MENUS
         initMenus();
     }
 
@@ -239,7 +235,7 @@ public class LibraryGUI extends JPanel {
     private void initMenus() {
         popupList = new JPopupMenu();
         JMenuItem play = new JMenuItem("Play");
-        play.addActionListener(e -> playButtonMouseClicked(null));
+        play.addActionListener(e -> playButtonMouseClicked());
         JMenuItem favorite = new JMenuItem("Toggle Favorite");
         favorite.addActionListener(e -> {
             selectedGame.setFavorite(!selectedGame.getFavorite());
@@ -247,15 +243,15 @@ public class LibraryGUI extends JPanel {
         });
         JMenuItem modify = new JMenuItem("Modify");
         modify.addActionListener(e -> {
-            GameGUI gui = new GameGUI(selectedGame, this);
+            GameGUI gui = new GameGUI(context, selectedGame, this);
             gui.setVisible(true);
         });
         JMenuItem delete = new JMenuItem("Delete");
         delete.addActionListener(e -> {
             try {
-                user.deleteGame(selectedGame);
-                gamesListModel.removeElement(selectedGame);
-            } catch (NonExistObjectException ex) {
+                context.getLibraryService().removeGame(user, selectedGame);
+                refreshList();
+            } catch (Exception ex) {
                 ex.printStackTrace();
             }
         });
@@ -267,17 +263,17 @@ public class LibraryGUI extends JPanel {
         sortMenu = new JPopupMenu();
         JMenuItem name = new JMenuItem("Name");
         name.addActionListener(e -> {
-            user.sortName();
+            context.getLibraryService().sortByName(user);
             refreshList();
         });
         JMenuItem last = new JMenuItem("Last Played");
         last.addActionListener(e -> {
-            user.sortLastTime();
+            context.getLibraryService().sortByLastPlayed(user);
             refreshList();
         });
         JMenuItem count = new JMenuItem("Play Count");
         count.addActionListener(e -> {
-            user.sortPlayCount();
+            context.getLibraryService().sortByPlayCount(user);
             refreshList();
         });
         sortMenu.add(name);
@@ -285,7 +281,7 @@ public class LibraryGUI extends JPanel {
         sortMenu.add(count);
     }
 
-    private void refreshList() {
+    public void refreshList() {
         gamesListModel.removeAllElements();
         gamesListModel.addAll(user.getGameList());
     }
