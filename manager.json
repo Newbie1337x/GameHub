@@ -2,90 +2,10 @@
   "achievement": [
     {
       "condition": 1,
-      "name": "Primer Bait",
-      "count": 160,
-      "description": "Create your first post.",
-      "id": 155,
-      "type": "POSTS"
-    },
-    {
-      "condition": 10,
-      "name": "Baitmaster",
-      "count": 160,
-      "description": "Reach 10 posts.",
-      "id": 156,
-      "type": "POSTS"
-    },
-    {
-      "condition": 50,
-      "name": "Mini Influencer",
-      "count": 160,
-      "description": "Get to 50 posts.",
-      "id": 157,
-      "type": "POSTS"
-    },
-    {
-      "condition": 100,
-      "name": "Forero Facha",
-      "count": 160,
-      "description": "Publish 100 posts.",
-      "id": 158,
-      "type": "POSTS"
-    },
-    {
-      "condition": 500,
-      "name": "Taringuero",
-      "count": 160,
-      "description": "Reach 500 posts.",
-      "id": 159,
-      "type": "POSTS"
-    },
-    {
-      "condition": 1,
-      "name": "Dame Masa",
-      "count": 160,
-      "description": "Open your first game and start the adventure!",
-      "id": 144,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 10,
-      "name": "Casi Main",
-      "count": 160,
-      "description": "Open any game 10 times.",
-      "id": 145,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 50,
-      "name": "Tryhard",
-      "count": 160,
-      "description": "Open a game 50 times.",
-      "id": 146,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 100,
-      "name": "Full Vicio",
-      "count": 160,
-      "description": "Open games 100 times in total.",
-      "id": 147,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 500,
-      "name": "Gordo Virgo",
-      "count": 160,
-      "description": "Open a game 500 times.",
-      "id": 148,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 1,
       "name": "Newbie",
       "count": 160,
       "description": "Add your first game.",
-      "id": 149,
+      "id": 5,
       "type": "GAMES"
     },
     {
@@ -93,7 +13,7 @@
       "name": "Empezando el Vicio",
       "count": 160,
       "description": "Get 10 games.",
-      "id": 150,
+      "id": 6,
       "type": "GAMES"
     },
     {
@@ -101,7 +21,7 @@
       "name": "Ballena Jr.",
       "count": 160,
       "description": "Reach 50 games.",
-      "id": 151,
+      "id": 7,
       "type": "GAMES"
     },
     {
@@ -109,38 +29,117 @@
       "name": "Biblioteca Insana",
       "count": 160,
       "description": "Get to 100 games.",
-      "id": 152,
+      "id": 8,
       "type": "GAMES"
     },
     {
-      "condition": 200,
-      "name": "Archivador Supremo",
+      "condition": 1,
+      "name": "Primer Bait",
       "count": 160,
-      "description": "Reach 200 games.",
-      "id": 153,
-      "type": "GAMES"
+      "description": "Create your first post.",
+      "id": 9,
+      "type": "POSTS"
+    },
+    {
+      "condition": 10,
+      "name": "Baitmaster",
+      "count": 160,
+      "description": "Reach 10 posts.",
+      "id": 10,
+      "type": "POSTS"
+    },
+    {
+      "condition": 1,
+      "name": "Dame Masa",
+      "count": 160,
+      "description": "Open your first game!",
+      "id": 0,
+      "type": "GAME_LAUNCHES"
+    },
+    {
+      "condition": 10,
+      "name": "Casi Main",
+      "count": 160,
+      "description": "Open any game 10 times.",
+      "id": 1,
+      "type": "GAME_LAUNCHES"
+    },
+    {
+      "condition": 50,
+      "name": "Tryhard",
+      "count": 160,
+      "description": "Open a game 50 times.",
+      "id": 2,
+      "type": "GAME_LAUNCHES"
+    },
+    {
+      "condition": 100,
+      "name": "Full Vicio",
+      "count": 160,
+      "description": "Open games 100 times.",
+      "id": 3,
+      "type": "GAME_LAUNCHES"
     },
     {
       "condition": 500,
-      "name": "Fachabiblioteca",
+      "name": "Gordo Virgo",
       "count": 160,
-      "description": "Surpass 500 games.",
-      "id": 154,
-      "type": "GAMES"
+      "description": "Open a game 500 times.",
+      "id": 4,
+      "type": "GAME_LAUNCHES"
     }
   ],
   "users": [
     {
-      "feed": {"post": []},
+      "feed": {"post": [{
+        "fav": false,
+        "message": "ASDASDASDSA",
+        "user": "123123"
+      }]},
       "password": "123123",
       "favoriteAchievements": 0,
       "name": "123123",
       "nickname": "123123",
-      "friend": [],
-      "description": "",
-      "gameList": [],
+      "friend": ["NIGGA"],
+      "description": "hola ",
+      "gameList": [
+        {
+          "lastTime": "",
+          "appidIGDB": "",
+          "releaseDate": "18 May, 2026",
+          "description": "Discover the breathtaking landscapes of Japan in over 550 real-world cars and become a racing Legend in Forza Horizon's biggest open world driving adventure yet.",
+          "headerURL": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/27abb1584a118d50d0e3950fd48d557c51981db7/header.jpg?t=1779221600",
+          "title": "Forza Horizon 6",
+          "gameLaunches": 0,
+          "url": "",
+          "path": "C:\\Users\\Newbie\\Desktop\\Games\\Forza Horizon 6.lnk",
+          "appid": "2483190",
+          "imageURL": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/706eb79418b2a74192de059693ddcbfaa803108a/ss_706eb79418b2a74192de059693ddcbfaa803108a.1920x1080.jpg?t=1779221600}",
+          "genre": "RACING",
+          "id": 0,
+          "favorite": false,
+          "countID": 3
+        },
+        {
+          "lastTime": "",
+          "appidIGDB": "",
+          "releaseDate": "3 Mar, 2014",
+          "description": "From the perilous battlefields of the fourth-grade playground, a young hero will rise, destined to be South Park\u2019s savior. From the creators of South Park, Trey Parker and Matt Stone, comes an epic quest to become\u2026 cool. Introducing South Park™: The Stick of Truth™.For a thousand years, the battle has been waged.",
+          "headerURL": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/213670/header.jpg?t=1777994062",
+          "title": "South Park - The Stick of Truth",
+          "gameLaunches": 0,
+          "url": "",
+          "path": "C:\\Users\\Public\\Desktop\\South Park - The Stick of Truth.lnk",
+          "appid": "213670",
+          "imageURL": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/213670/ss_0c331dee16e7b6b9fa6af4dd06c413d72c4b4764.1920x1080.jpg?t=1777994062}",
+          "genre": "UNKNOWN",
+          "id": 0,
+          "favorite": false,
+          "countID": 3
+        }
+      ],
       "id": 2,
-      "gamesQuant": 0
+      "gamesQuant": 2
     },
     {
       "feed": {"post": []},
