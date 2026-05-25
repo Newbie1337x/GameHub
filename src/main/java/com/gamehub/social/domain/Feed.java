@@ -1,88 +1,44 @@
 package com.gamehub.social.domain;
-import com.gamehub.identity.domain.User;
 
 import com.gamehub.core.exception.NonExistObjectException;
 import com.gamehub.core.storage.JsonConvertible;
 import com.gamehub.core.storage.JsonUtil;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
 
 /**
- * Clase Feed que representa un feed de publicaciones en la aplicación.
- * Implementa la interfaz JsonConvertible para permitir la conversión a JSON.
+ * Represents a user activity feed.
  */
+@Data
+@AllArgsConstructor
 public class Feed implements JsonConvertible {
-    protected ArrayList<Post> posts; // Lista de publicaciones en el feed
+    
+    private ArrayList<Post> posts;
 
-    /**
-     * Constructor que inicializa el feed con una lista vacía de publicaciones.
-     */
     public Feed() {
         this.posts = new ArrayList<>();
     }
 
-    // Getters y Setters
-
-    /**
-     * Obtiene la lista de publicaciones en el feed.
-     *
-     * @return La lista de publicaciones.
-     */
-    public ArrayList<Post> getPosts() {
-        return posts;
-    }
-
-    /**
-     * Establece la lista de publicaciones en el feed.
-     *
-     * @param posts La lista de publicaciones a establecer.
-     */
-    public void setPosts(ArrayList<Post> posts) {
-        this.posts = posts;
-    }
-
-    // Métodos ------------------------------------
-
-    /**
-     * Crea una nueva publicación y la agrega al feed.
-     *
-     * @param str  El contenido de la publicación.
-     * @param user El usuario que crea la publicación.
-     */
-    public void createPost(String str, String user) {
-        try {
-            posts.add(new Post(str, user)); // Agrega una nueva publicación a la lista
-        } catch (NullPointerException e) {
-            System.out.println("El feed de posts no ha sido inicializado"); // Manejo de excepción si el feed no está inicializado
+    public void createPost(String content, String username) {
+        if (posts == null) {
+            posts = new ArrayList<>();
         }
+        posts.add(new Post(username, content));
     }
 
-    /**
-     * Elimina una publicación del feed en la posición especificada.
-     *
-     * @param post la publicación a eliminar.
-     */
     public void deletePost(Post post) {
-        try {
-            posts.remove(post); // Elimina la publicación en el índice especificado
-        }catch (NonExistObjectException e)
-        {
-            e.getMessage();
+        if (posts != null) {
+            posts.remove(post);
         }
     }
 
-    // Json
-
-    /**
-     * Convierte el feed a un objeto JSON.
-     *
-     * @return Un JSONObject que representa el feed.
-     */
     @Override
     public JSONObject toJson() {
-        JSONObject feed = new JSONObject(); // Crea un nuevo objeto JSON
-        feed.put("post", JsonUtil.toJsonArray(posts)); // Agrega la lista de publicaciones al JSON
-        return feed; // Devuelve el objeto JSON
+        JSONObject feed = new JSONObject();
+        feed.put("post", JsonUtil.toJsonArray(posts));
+        return feed;
     }
 }

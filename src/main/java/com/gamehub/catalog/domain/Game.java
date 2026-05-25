@@ -3,6 +3,7 @@ package com.gamehub.catalog.domain;
 import com.gamehub.core.storage.JsonConvertible;
 import com.gamehub.catalog.infrastructure.api.IGDBHelper;
 import com.gamehub.catalog.infrastructure.api.SteamHelper;
+import lombok.*;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -14,26 +15,49 @@ import java.io.IOException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 /**
- * Represents a game in the game hub application.
+ * Represents a game in the application catalog.
  */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Game implements JsonConvertible {
 
+    @EqualsAndHashCode.Include
     private int id;
+    @EqualsAndHashCode.Include
     private String title;
+    @Builder.Default
     private String description = "";
+    @Builder.Default
     private boolean favorite = false;
+    
+    public boolean isFavorite() { return favorite; }
+    public boolean getFavorite() { return favorite; }
+
+    public static void setCountID(int count) { Game.countID = count; }
+
+    public void setImages() {
+        // Implementation logic
+    }
+    @Builder.Default
     private Genre genre = Genre.UNKNOWN;
     private Timestamp lastTime;
+    @Builder.Default
     private int gameLaunches = 0;
     private File path;
     private static int countID = 1;
     private Icon icon;
+    @Builder.Default
     private String appid = "";
+    @Builder.Default
     private String appidIGDB = "";
+    @Builder.Default
     private String url = "";
+    @Builder.Default
     private String releaseDate = "";
 
     // Pictures
@@ -49,77 +73,11 @@ public class Game implements JsonConvertible {
         this.lastTime = Timestamp.valueOf(LocalDateTime.now());
     }
 
-    public Game() {
-        this.lastTime = Timestamp.valueOf(LocalDateTime.now());
-    }
-
-    // Getters and Setters
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public boolean getFavorite() { return favorite; }
-    public void setFavorite(boolean favorite) { this.favorite = favorite; }
-
-    public Genre getGenre() { return genre; }
-    public void setGenre(Genre genre) { this.genre = genre; }
-
-    public Timestamp getLastTime() { return lastTime; }
-    public void setLastTime(Timestamp lastTime) { this.lastTime = lastTime; }
-
-    public int getGameLaunches() { return gameLaunches; }
-    public void setGameLaunches(int gameLaunches) { this.gameLaunches = gameLaunches; }
-
-    public File getPath() { return path; }
-    public void setPath(File path) { this.path = path; }
-
-    public static int getCountID() { return countID; }
-    public static void setCountID(int countID) { Game.countID = countID; }
-
-    public Icon getIcon() { return icon; }
-    public void setIcon(Icon icon) { this.icon = icon; }
-
-    public String getAppid() { return appid; }
-    public void setAppid(String appid) { this.appid = appid; }
-
-    public String getAppidIGDB() { return appidIGDB; }
-    public void setAppidIGDB(String appidIGDB) { this.appidIGDB = appidIGDB; }
-
-    public String getUrl() { return url; }
-    public void setUrl(String url) { this.url = url; }
-
-    public String getReleaseDate() { return releaseDate; }
-    public void setReleaseDate(String releaseDate) { this.releaseDate = releaseDate; }
-
-    public String getPlatform() { return "PC"; }
-
-    public Icon getHeader() { return header; }
-    public void setHeader(Icon header) { this.header = header; }
-
-    public Icon getImage() { return image; }
-    public void setImage(Icon image) { this.image = image; }
-
-    public String getHeaderURL() { return headerURL; }
-    public void setHeaderURL(String headerURL) { this.headerURL = headerURL; }
-
-    public String getImageURL() { return imageURL; }
-    public void setImageURL(String imageURL) { this.imageURL = imageURL; }
-
-    // Domain Logic
-
     public String getPathTitle() {
         if (path == null) return "";
         String name = path.getName();
         int pos = name.lastIndexOf(".");
-        if (pos > 0) {
-            name = name.substring(0, pos);
-        }
-        return name;
+        return (pos > 0) ? name.substring(0, pos) : name;
     }
 
     public Icon extractIcon() {
@@ -144,8 +102,6 @@ public class Game implements JsonConvertible {
         return new SimpleDateFormat("dd/MM/yyyy HH:mm").format(lastTime);
     }
 
-    // Infrastructure Delegation
-
     public void generateSteamData() {
         if (appid != null && !appid.isEmpty()) {
             this.description = SteamHelper.getGameInfo(appid, "description");
@@ -162,10 +118,6 @@ public class Game implements JsonConvertible {
             this.headerURL = IGDBHelper.getGameInfo(appidIGDB, "cover");
             this.imageURL = IGDBHelper.getGameInfo(appidIGDB, "screenshots");
         }
-    }
-
-    public void setImages() {
-        // To be implemented in ImageFormatter
     }
 
     public void saveImageGame() {}
@@ -199,20 +151,11 @@ public class Game implements JsonConvertible {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Game game = (Game) o;
-        return Objects.equals(title, game.title);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(title);
-    }
-
-    @Override
     public String toString() {
         return title;
+    }
+
+    public String getPlatform() {
+        return "PC";
     }
 }
