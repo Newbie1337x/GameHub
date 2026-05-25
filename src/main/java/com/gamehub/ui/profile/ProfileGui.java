@@ -57,10 +57,10 @@ public class ProfileGui extends JPanel {
     private JTextField modifyNameField;
     private JTextField modifyDescriptionField;
     private JLabel imageChosen;
-    
+
     private JDialog addFriendDialog;
     private JTextField addFriendField;
-    
+
     private JDialog postDialog;
     private JTextPane postField;
 
@@ -70,19 +70,20 @@ public class ProfileGui extends JPanel {
     public ProfileGui(ApplicationContext context, User user) {
         this.context = context;
         this.currentUser = user;
-        
+
         achievementDefaultListModel = new DefaultListModel<>();
         feedListModel = new DefaultListModel<>();
         friendDefaultListModel = new DefaultListModel<>();
-        
+
         initComponents();
         initDialogs();
-        
         updateProfile();
     }
 
     public void updateProfile() {
-        usernameNameLabel.setText(currentUser.getNickname() == null || currentUser.getNickname().isEmpty() ? currentUser.getName() : currentUser.getNickname());
+        usernameNameLabel.setText(
+                currentUser.getNickname() == null || currentUser.getNickname().isEmpty() ? currentUser.getName()
+                        : currentUser.getNickname());
         descriptionLabel.setText(currentUser.getDescription());
 
         Icon profileIcon = currentUser.getProfileImage();
@@ -130,29 +131,29 @@ public class ProfileGui extends JPanel {
         setLayout(new MigLayout("fill, insets 20", "[grow]", "[grow]"));
 
         JPanel mainPanel = new JPanel(new MigLayout("fillx, wrap 2", "[grow][300:300:300]", "[]20[]20[]"));
-        mainPanel.setBorder(new LineBorder(new Color(0,0,0,32), 1));
+        mainPanel.setBorder(new LineBorder(new Color(0, 0, 0, 32), 1));
 
         // HEADER SECTION
         JPanel headerPanel = new JPanel(new MigLayout("insets 0", "[180:180:180][grow]", "[160:160:160]"));
         ImageIcon defaultPic = ResourceManager.loadHeader("defaultProfilePic.jpg");
         profileImageL = new JLabel(defaultPic);
         profileImageL.setBorder(new LineBorder(new Color(0x1a99eb), 3));
-        
+
         JPanel namePanel = new JPanel(new MigLayout("insets 10", "[grow]", "[]5[]"));
         usernameNameLabel = new JLabel("Username");
         usernameNameLabel.setFont(new Font("Inter", Font.BOLD, 24));
-        
+
         descriptionLabel = new JLabel("No profile description provided.");
         descriptionLabel.setFont(new Font("JetBrains Mono", Font.PLAIN, 13));
         descriptionLabel.setForeground(Color.GRAY);
-        
+
         JButton modifyBtn = new JButton("Modify Profile");
         modifyBtn.addActionListener(e -> showModifyDialog());
-        
+
         namePanel.add(usernameNameLabel, "split 2");
         namePanel.add(modifyBtn, "right, wrap");
         namePanel.add(descriptionLabel, "growx");
-        
+
         headerPanel.add(profileImageL, "growy");
         headerPanel.add(namePanel, "grow");
 
@@ -175,7 +176,7 @@ public class ProfileGui extends JPanel {
         lastGameInfo = new JTextPane();
         lastGameInfo.setEditable(false);
         lastGameInfo.setOpaque(false);
-        
+
         lastPlayedPanel.add(lastGameImage, "w 200!, h 120!, spany 2");
         lastPlayedPanel.add(lastGameL, "growx, wrap");
         lastPlayedPanel.add(lastGameInfo, "growx, growy");
@@ -192,14 +193,15 @@ public class ProfileGui extends JPanel {
         postBtn.addActionListener(e -> postDialog.setVisible(true));
         feedPanel.add(new JLabel("Activity Feed"), "split 2");
         feedPanel.add(postBtn, "right, wrap");
-        
+
         feedList = new JList<>(feedListModel);
         feedList.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getButton() == MouseEvent.BUTTON3) {
                     selectedPost = feedList.getSelectedValue();
-                    if (selectedPost != null) deletePostPopup.show(feedList, e.getX(), e.getY());
+                    if (selectedPost != null)
+                        deletePostPopup.show(feedList, e.getX(), e.getY());
                 }
             }
         });
@@ -210,7 +212,7 @@ public class ProfileGui extends JPanel {
         addFriendBtn.addActionListener(e -> addFriendDialog.setVisible(true));
         friendsPanel.add(new JLabel("Friends"), "split 2");
         friendsPanel.add(addFriendBtn, "right, wrap");
-        
+
         friendList = new JList<>(friendDefaultListModel);
         friendList.setCellRenderer(new FriendsCellRender());
         friendList.addMouseListener(new MouseAdapter() {
@@ -218,7 +220,8 @@ public class ProfileGui extends JPanel {
             public void mouseClicked(MouseEvent e) {
                 if (e.getButton() == MouseEvent.BUTTON3) {
                     currentFriend = friendList.getSelectedValue();
-                    if (currentFriend != null) deleteFriendPopup.show(friendList, e.getX(), e.getY());
+                    if (currentFriend != null)
+                        deleteFriendPopup.show(friendList, e.getX(), e.getY());
                 }
             }
         });
@@ -235,7 +238,7 @@ public class ProfileGui extends JPanel {
     }
 
     private void initDialogs() {
-        modifyDialog = new JDialog((Frame)null, "Modify Profile", true);
+        modifyDialog = new JDialog((Frame) null, "Modify Profile", true);
         modifyDialog.setLayout(new MigLayout("wrap 2, insets 20", "[][grow]"));
         modifyNameField = new JTextField(20);
         modifyDescriptionField = new JTextField(20);
@@ -247,25 +250,26 @@ public class ProfileGui extends JPanel {
                 imageChosen.setIcon(getIconFromFile(fc.getSelectedFile()));
             }
         });
-        
+
         modifyDialog.add(new JLabel("Display Name:"));
         modifyDialog.add(modifyNameField, "growx");
         modifyDialog.add(new JLabel("Description:"));
         modifyDialog.add(modifyDescriptionField, "growx");
         modifyDialog.add(searchImg, "span 2, growx");
-        
+
         JButton apply = new JButton("Apply Changes");
         apply.addActionListener(e -> {
             currentUser.setNickname(modifyNameField.getText());
             currentUser.setDescription(modifyDescriptionField.getText());
-            if (imageChosen.getIcon() != null) currentUser.setProfileImage(imageChosen.getIcon());
+            if (imageChosen.getIcon() != null)
+                currentUser.setProfileImage(imageChosen.getIcon());
             modifyDialog.setVisible(false);
             updateProfile();
         });
         modifyDialog.add(apply, "span 2, right");
         modifyDialog.pack();
 
-        addFriendDialog = new JDialog((Frame)null, "Add Friend", true);
+        addFriendDialog = new JDialog((Frame) null, "Add Friend", true);
         addFriendDialog.setLayout(new MigLayout("insets 20", "[grow][]"));
         addFriendField = new JTextField(20);
         JButton addBtn = new JButton("Add");
@@ -283,7 +287,7 @@ public class ProfileGui extends JPanel {
         addFriendDialog.add(addBtn);
         addFriendDialog.pack();
 
-        postDialog = new JDialog((Frame)null, "New Post", true);
+        postDialog = new JDialog((Frame) null, "New Post", true);
         postDialog.setLayout(new MigLayout("insets 20", "[grow]"));
         postField = new JTextPane();
         JButton sendBtn = new JButton("Post");
