@@ -37,26 +37,36 @@ public class AchievementService {
         games.add(new Achievement("Empezando el Vicio", "Get 10 games.", AchievType.GAMES, 10));
         games.add(new Achievement("Ballena Jr.", "Reach 50 games.", AchievType.GAMES, 50));
         games.add(new Achievement("Biblioteca Insana", "Get to 100 games.", AchievType.GAMES, 100));
+// POSTS
+posts.add(new Achievement("Primer Bait", "Create your first post.", AchievType.POSTS, 1));
+posts.add(new Achievement("Baitmaster", "Reach 10 posts.", AchievType.POSTS, 10));
 
-        posts.add(new Achievement("Primer Bait", "Create your first post.", AchievType.POSTS, 1));
-        posts.add(new Achievement("Baitmaster", "Reach 10 posts.", AchievType.POSTS, 10));
+// WELCOME (Generic/Always available)
+ArrayList<Achievement> welcome = new ArrayList<>();
+welcome.add(new Achievement("Welcome to GameHub", "Glad to have you here!", AchievType.GAMES, 0));
 
-        catalog.put(AchievType.GAME_LAUNCHES, gameLaunches);
-        catalog.put(AchievType.GAMES, games);
-        catalog.put(AchievType.POSTS, posts);
+catalog.put(AchievType.GAME_LAUNCHES, gameLaunches);
+catalog.put(AchievType.GAMES, games);
+catalog.put(AchievType.POSTS, posts);
 
-        loadIcons();
-    }
+// Combine welcome into games for simple verification logic
+catalog.get(AchievType.GAMES).add(welcome.get(0));
 
-    private void loadIcons() {
-        for (int i = 1; i <= 5; i++) {
-            assignIcon(AchievType.POSTS, i, "badgeP" + i + ".png");
-            assignIcon(AchievType.GAME_LAUNCHES, i, "badgeC" + i + ".jpg");
-        }
-        for (int i = 1; i <= 4; i++) {
-            assignIcon(AchievType.GAMES, i, "badgeG" + i + ".png");
-        }
-    }
+loadIcons();
+}
+
+private void loadIcons() {
+// Safe icon loading
+for (int i = 1; i <= 5; i++) {
+    assignIcon(AchievType.POSTS, i, "badgeP" + i + ".png");
+    assignIcon(AchievType.GAME_LAUNCHES, i, "badgeC" + i + ".jpg");
+}
+for (int i = 1; i <= 4; i++) {
+    assignIcon(AchievType.GAMES, i, "badgeG" + i + ".png");
+}
+// Use the first game badge as a placeholder for Welcome if a specific one doesn't exist
+assignIcon(AchievType.GAMES, 5, "badgeG1.png"); 
+}
 
     private void assignIcon(AchievType type, int index, String fileName) {
         ArrayList<Achievement> list = catalog.get(type);

@@ -150,6 +150,7 @@ public class User implements SortTool<Game>, JsonConvertible, Comparable<User> {
         user.put("feed", feed != null ? feed.toJson() : new JSONObject());
         user.put("friend", new JSONArray(friends));
         user.put("gameList", JsonUtil.toJsonArray(gameList));
+        user.put("myAchievements", JsonUtil.toJsonArray(myAchievements));
         return user;
     }
 

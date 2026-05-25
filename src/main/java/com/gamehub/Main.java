@@ -3,6 +3,7 @@ package com.gamehub;
 import com.formdev.flatlaf.intellijthemes.FlatOneDarkIJTheme;
 import com.gamehub.core.ApplicationContext;
 import com.gamehub.core.storage.JsonUtil;
+import com.gamehub.identity.domain.User;
 import com.gamehub.ui.auth.LoginGUI;
 
 import javax.swing.*;
@@ -20,7 +21,12 @@ public class Main {
         var state = JsonUtil.leerEstado();
         if (state != null) {
             context.getAuthService().getAllUsers().addAll(state.users());
-            // Optionally merge achievements if they are dynamic
+            context.getStorageService().load(context.getAuthService(), context.getAchievementService());
+        }
+
+        // Create default test user "a" only if not already present
+        if (context.getAuthService().findByName("a").isEmpty()) {
+            context.getAuthService().register(new User("a", "a"));
         }
 
         SwingUtilities.invokeLater(() -> {

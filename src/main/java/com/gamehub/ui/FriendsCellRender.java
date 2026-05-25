@@ -1,6 +1,7 @@
 package com.gamehub.ui;
 import com.gamehub.identity.domain.User;
 import com.gamehub.core.utils.ImageFormatter;
+import com.gamehub.core.utils.ResourceManager;
 import javax.swing.*;
 import java.awt.*;
 
@@ -15,17 +16,19 @@ public class FriendsCellRender extends DefaultListCellRenderer {
         // Llama al método de la clase base para obtener el componente básico
         super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
 
+        // Hacer la celda transparente si no está seleccionada para heredar el fondo del contenedor principal
+        setOpaque(isSelected);
+
         if (value instanceof User user) { // Verifica si el valor es un objeto User
             setText(user.getName()); // Establece el texto como el nombre del usuario
             setFont(new Font("Arial", Font.PLAIN, 15)); // Establece la fuente del texto
 
-            // Obtiene la imagen de perfil y la ajusta a un tamaño específico
-            Icon icon = ImageFormatter.upscaleIco(user.getProfileImage(), 32, 32);
-            if (icon != null) {
-                setIcon(icon); // Establece el icono de la imagen de perfil
-            } else {
-                System.out.println("No se cargó la imagen de perfil correctamente."); // Mensaje de depuración
+            // Obtiene la imagen de perfil y la ajusta a un tamaño circular específico
+            Icon rawIcon = user.getProfileImage();
+            if (rawIcon == null) {
+                rawIcon = ResourceManager.loadHeader("defaultProfilePicThumb.jpg");
             }
+            setIcon(ImageFormatter.makeCircularIcon(rawIcon, 32));
         }
 
         return this; // Devuelve el componente renderizado
