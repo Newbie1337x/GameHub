@@ -16,6 +16,9 @@ public class GameCellRender extends DefaultListCellRenderer {
         // Llama al método de la clase base para obtener el componente básico
         super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
 
+        // Hacer la celda transparente si no está seleccionada para heredar el fondo del contenedor principal
+        setOpaque(isSelected);
+
         if (value instanceof Game game) { // Verifica si el valor es un objeto Game
             setText(game.getTitle()); // Establece el texto como el título del juego
 
@@ -23,14 +26,19 @@ public class GameCellRender extends DefaultListCellRenderer {
             if (icon != null) {
                 setIcon(icon); // Establece el icono
             } else {
+                setIcon(null); // Evitar que se repitan los iconos de celdas anteriores
                 System.out.println("No se cargó el icono correctamente."); // Mensaje de depuración
             }
 
-            // Cambia el color del texto a azul si el juego es favorito
+            // Cambia el color del texto a amarillo si el juego es favorito
             if (game.getFavorite()) {
                 setForeground(Color.decode("#FDFD96"));
             } else {
-                setForeground(Color.LIGHT_GRAY); // Color predeterminado para los no favoritos
+                if (isSelected) {
+                    setForeground(list.getSelectionForeground());
+                } else {
+                    setForeground(Color.LIGHT_GRAY); // Color predeterminado para los no favoritos
+                }
             }
         }
 
