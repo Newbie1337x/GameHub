@@ -2,143 +2,157 @@
   "achievement": [
     {
       "condition": 1,
-      "name": "Newbie",
-      "count": 64,
-      "description": "Add your first game.",
-      "id": 53,
-      "type": "GAMES"
-    },
-    {
-      "condition": 10,
-      "name": "Empezando el Vicio",
-      "count": 64,
-      "description": "Get 10 games.",
-      "id": 54,
-      "type": "GAMES"
-    },
-    {
-      "condition": 50,
-      "name": "Ballena Jr.",
-      "count": 64,
-      "description": "Reach 50 games.",
-      "id": 55,
-      "type": "GAMES"
-    },
-    {
-      "condition": 100,
-      "name": "Biblioteca Insana",
-      "count": 64,
-      "description": "Get to 100 games.",
-      "id": 56,
-      "type": "GAMES"
-    },
-    {
-      "condition": 200,
-      "name": "Archivador Supremo",
-      "count": 64,
-      "description": "Reach 200 games.",
-      "id": 57,
-      "type": "GAMES"
-    },
-    {
-      "condition": 500,
-      "name": "Fachabiblioteca",
-      "count": 64,
-      "description": "Surpass 500 games.",
-      "id": 58,
-      "type": "GAMES"
-    },
-    {
-      "condition": 1,
-      "name": "Dame Masa",
-      "count": 64,
-      "description": "Open your first game and start the adventure!",
-      "id": 48,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 10,
-      "name": "Casi Main",
-      "count": 64,
-      "description": "Open any game 10 times.",
-      "id": 49,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 50,
-      "name": "Tryhard",
-      "count": 64,
-      "description": "Open a game 50 times.",
-      "id": 50,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 100,
-      "name": "Full Vicio",
-      "count": 64,
-      "description": "Open games 100 times in total.",
-      "id": 51,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 500,
-      "name": "Gordo Virgo",
-      "count": 64,
-      "description": "Open a game 500 times.",
-      "id": 52,
-      "type": "GAME_LAUNCHES"
-    },
-    {
-      "condition": 1,
       "name": "Primer Bait",
-      "count": 64,
+      "count": 160,
       "description": "Create your first post.",
-      "id": 59,
+      "id": 155,
       "type": "POSTS"
     },
     {
       "condition": 10,
       "name": "Baitmaster",
-      "count": 64,
+      "count": 160,
       "description": "Reach 10 posts.",
-      "id": 60,
+      "id": 156,
       "type": "POSTS"
     },
     {
       "condition": 50,
       "name": "Mini Influencer",
-      "count": 64,
+      "count": 160,
       "description": "Get to 50 posts.",
-      "id": 61,
+      "id": 157,
       "type": "POSTS"
     },
     {
       "condition": 100,
       "name": "Forero Facha",
-      "count": 64,
+      "count": 160,
       "description": "Publish 100 posts.",
-      "id": 62,
+      "id": 158,
       "type": "POSTS"
     },
     {
       "condition": 500,
       "name": "Taringuero",
-      "count": 64,
+      "count": 160,
       "description": "Reach 500 posts.",
-      "id": 63,
+      "id": 159,
       "type": "POSTS"
+    },
+    {
+      "condition": 1,
+      "name": "Dame Masa",
+      "count": 160,
+      "description": "Open your first game and start the adventure!",
+      "id": 144,
+      "type": "GAME_LAUNCHES"
+    },
+    {
+      "condition": 10,
+      "name": "Casi Main",
+      "count": 160,
+      "description": "Open any game 10 times.",
+      "id": 145,
+      "type": "GAME_LAUNCHES"
+    },
+    {
+      "condition": 50,
+      "name": "Tryhard",
+      "count": 160,
+      "description": "Open a game 50 times.",
+      "id": 146,
+      "type": "GAME_LAUNCHES"
+    },
+    {
+      "condition": 100,
+      "name": "Full Vicio",
+      "count": 160,
+      "description": "Open games 100 times in total.",
+      "id": 147,
+      "type": "GAME_LAUNCHES"
+    },
+    {
+      "condition": 500,
+      "name": "Gordo Virgo",
+      "count": 160,
+      "description": "Open a game 500 times.",
+      "id": 148,
+      "type": "GAME_LAUNCHES"
+    },
+    {
+      "condition": 1,
+      "name": "Newbie",
+      "count": 160,
+      "description": "Add your first game.",
+      "id": 149,
+      "type": "GAMES"
+    },
+    {
+      "condition": 10,
+      "name": "Empezando el Vicio",
+      "count": 160,
+      "description": "Get 10 games.",
+      "id": 150,
+      "type": "GAMES"
+    },
+    {
+      "condition": 50,
+      "name": "Ballena Jr.",
+      "count": 160,
+      "description": "Reach 50 games.",
+      "id": 151,
+      "type": "GAMES"
+    },
+    {
+      "condition": 100,
+      "name": "Biblioteca Insana",
+      "count": 160,
+      "description": "Get to 100 games.",
+      "id": 152,
+      "type": "GAMES"
+    },
+    {
+      "condition": 200,
+      "name": "Archivador Supremo",
+      "count": 160,
+      "description": "Reach 200 games.",
+      "id": 153,
+      "type": "GAMES"
+    },
+    {
+      "condition": 500,
+      "name": "Fachabiblioteca",
+      "count": 160,
+      "description": "Surpass 500 games.",
+      "id": 154,
+      "type": "GAMES"
     }
   ],
-  "users": [{
-    "feed": {"post": []},
-    "password": "123412",
-    "favoriteAchievements": 0,
-    "name": "joacolol",
-    "nickname": "joacolol",
-    "friend": [],
-    "description": "",
-    "gameList": [],
-    "id": 0,
-    "gamesQuant": 0
-  }]
+  "users": [
+    {
+      "feed": {"post": []},
+      "password": "123123",
+      "favoriteAchievements": 0,
+      "name": "123123",
+      "nickname": "123123",
+      "friend": [],
+      "description": "",
+      "gameList": [],
+      "id": 2,
+      "gamesQuant": 0
+    },
+    {
+      "feed": {"post": []},
+      "password": "123412",
+      "favoriteAchievements": 0,
+      "name": "joacolol",
+      "nickname": "joacolol",
+      "friend": [],
+      "description": "",
+      "gameList": [],
+      "id": 0,
+      "gamesQuant": 0
+    }
+  ]
 }
