@@ -1,8 +1,8 @@
 package com.gamehub;
 import com.formdev.flatlaf.intellijthemes.FlatOneDarkIJTheme;
-import com.gamehub.gui.LoginGUI;
-import com.gamehub.utils.JsonUtil;
-import com.gamehub.managers.Manager;
+import com.gamehub.ui.auth.LoginGUI;
+import com.gamehub.core.storage.JsonUtil;
+import com.gamehub.core.Manager;
 import javax.swing.*;
 
 /**
