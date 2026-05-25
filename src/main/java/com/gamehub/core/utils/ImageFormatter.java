@@ -134,4 +134,37 @@ public class ImageFormatter {
         }
         return null;
     }
+
+    /**
+     * Devuelve una versión circular y redimensionada de un icono.
+     *
+     * @param icon el icono a redondear
+     * @param size el tamaño final (ancho y alto) del icono circular
+     * @return un nuevo {@code Icon} circular, o {@code null} si el icono es {@code null}
+     */
+    public static Icon makeCircularIcon(Icon icon, int size) {
+        if (icon == null) return null;
+        try {
+            BufferedImage master = new BufferedImage(icon.getIconWidth(), icon.getIconHeight(), BufferedImage.TYPE_INT_ARGB);
+            Graphics g = master.createGraphics();
+            icon.paintIcon(null, g, 0, 0);
+            g.dispose();
+
+            Image scaled = master.getScaledInstance(size, size, Image.SCALE_SMOOTH);
+            BufferedImage round = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+            
+            Graphics2D g2 = round.createGraphics();
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            
+            g2.setClip(new java.awt.geom.Ellipse2D.Float(0, 0, size, size));
+            g2.drawImage(scaled, 0, 0, null);
+            g2.dispose();
+            
+            return new ImageIcon(round);
+        } catch (Exception e) {
+            System.out.println("Error al crear icono circular: " + e.getMessage());
+            return icon;
+        }
+    }
 }
