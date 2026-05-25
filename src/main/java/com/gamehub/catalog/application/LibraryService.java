@@ -67,6 +67,9 @@ public class LibraryService {
                 game.generateIGDBData();
             }
         }
+        
+        // Load the actual icons/images from the URLs
+        game.setImages();
     }
 
     /**
