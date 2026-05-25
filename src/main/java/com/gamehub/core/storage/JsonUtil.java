@@ -94,7 +94,18 @@ public class JsonUtil {
         user.setFriends(JSONtoFriends(u.getJSONArray("friend")));
         user.setNickname(u.getString("nickname"));
         user.setFeed(JSONToFeed(u.getJSONObject("feed")));
+        if (u.has("myAchievements")) {
+            user.setMyAchievements(JSONToAchievements(u.getJSONArray("myAchievements")));
+        }
         return user;
+    }
+
+    public static TreeSet<Achievement> JSONToAchievements(JSONArray a) {
+        TreeSet<Achievement> achievements = new TreeSet<>();
+        for (int i = 0; i < a.length(); i++) {
+            achievements.add(JSONObjectToAchievement(a.getJSONObject(i)));
+        }
+        return achievements;
     }
 
     public static TreeSet<User> JSONToUsers(JSONArray u) {
@@ -139,7 +150,14 @@ public class JsonUtil {
         game.setPath(new File(u.getString("path")));
         Genre genre = Genre.valueOf(u.getString("genre"));
         game.setGenre(genre);
-        game.setLastTime(Timestamp.valueOf(u.getString("lastTime")));
+        
+        String lastTimeStr = u.optString("lastTime", "");
+        if (!lastTimeStr.isEmpty()) {
+            game.setLastTime(Timestamp.valueOf(lastTimeStr));
+        }
+        
+        game.setHeaderURL(u.optString("headerURL", ""));
+        game.setImageURL(u.optString("imageURL", ""));
         Game.setCountID(u.getInt("countID"));
         game.setIcon(game.extractIcon());
         return game;
