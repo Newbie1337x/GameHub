@@ -3,7 +3,7 @@
     {
       "condition": 1,
       "name": "Newbie",
-      "count": 11,
+      "count": 48,
       "description": "Add your first game.",
       "id": 5,
       "type": "GAMES"
@@ -11,7 +11,7 @@
     {
       "condition": 10,
       "name": "Empezando el Vicio",
-      "count": 11,
+      "count": 48,
       "description": "Get 10 games.",
       "id": 6,
       "type": "GAMES"
@@ -19,7 +19,7 @@
     {
       "condition": 50,
       "name": "Ballena Jr.",
-      "count": 11,
+      "count": 48,
       "description": "Reach 50 games.",
       "id": 7,
       "type": "GAMES"
@@ -27,15 +27,23 @@
     {
       "condition": 100,
       "name": "Biblioteca Insana",
-      "count": 11,
+      "count": 48,
       "description": "Get to 100 games.",
       "id": 8,
       "type": "GAMES"
     },
     {
+      "condition": 0,
+      "name": "Welcome to GameHub",
+      "count": 48,
+      "description": "Glad to have you here!",
+      "id": 11,
+      "type": "GAMES"
+    },
+    {
       "condition": 1,
       "name": "Primer Bait",
-      "count": 11,
+      "count": 48,
       "description": "Create your first post.",
       "id": 9,
       "type": "POSTS"
@@ -43,7 +51,7 @@
     {
       "condition": 10,
       "name": "Baitmaster",
-      "count": 11,
+      "count": 48,
       "description": "Reach 10 posts.",
       "id": 10,
       "type": "POSTS"
@@ -51,7 +59,7 @@
     {
       "condition": 1,
       "name": "Dame Masa",
-      "count": 11,
+      "count": 48,
       "description": "Open your first game!",
       "id": 0,
       "type": "GAME_LAUNCHES"
@@ -59,7 +67,7 @@
     {
       "condition": 10,
       "name": "Casi Main",
-      "count": 11,
+      "count": 48,
       "description": "Open any game 10 times.",
       "id": 1,
       "type": "GAME_LAUNCHES"
@@ -67,7 +75,7 @@
     {
       "condition": 50,
       "name": "Tryhard",
-      "count": 11,
+      "count": 48,
       "description": "Open a game 50 times.",
       "id": 2,
       "type": "GAME_LAUNCHES"
@@ -75,7 +83,7 @@
     {
       "condition": 100,
       "name": "Full Vicio",
-      "count": 11,
+      "count": 48,
       "description": "Open games 100 times.",
       "id": 3,
       "type": "GAME_LAUNCHES"
@@ -83,22 +91,91 @@
     {
       "condition": 500,
       "name": "Gordo Virgo",
-      "count": 11,
+      "count": 48,
       "description": "Open a game 500 times.",
       "id": 4,
       "type": "GAME_LAUNCHES"
     }
   ],
-  "users": [{
-    "feed": {"post": []},
-    "password": "a",
-    "favoriteAchievements": 0,
-    "name": "a",
-    "nickname": "a",
-    "friend": [],
-    "description": "",
-    "gameList": [],
-    "id": 0,
-    "gamesQuant": 0
-  }]
+  "users": [
+    {
+      "feed": {"post": [{
+        "fav": false,
+        "message": "jklk",
+        "user": "a"
+      }]},
+      "password": "a",
+      "favoriteAchievements": 0,
+      "name": "a",
+      "nickname": "jkk",
+      "friend": [],
+      "description": "jkj",
+      "gameList": [{
+        "lastTime": "2026-05-25 13:24:49.9940022",
+        "appidIGDB": "",
+        "releaseDate": "20 Oct, 2022",
+        "description": "Mow down thousands of night creatures and survive until dawn! Vampire Survivors is a gothic horror casual game with rogue-lite elements, where your choices can allow you to quickly snowball against the hundreds of monsters that get thrown at you. Be the bullet hell!",
+        "headerURL": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/header.jpg?t=1778864981",
+        "title": "Vampire Survivors",
+        "gameLaunches": 1,
+        "url": "",
+        "path": "C:\\Users\\Newbie\\Desktop\\Games\\Vampire Survivors.lnk",
+        "appid": "1794680",
+        "imageURL": "https://store.akamai.steamstatic.com/images/storepagebackground/app/1794680?t=1778864981",
+        "genre": "UNKNOWN",
+        "id": 0,
+        "favorite": false,
+        "countID": 2
+      }],
+      "id": 0,
+      "gamesQuant": 1,
+      "myAchievements": [
+        {
+          "condition": 1,
+          "name": "Dame Masa",
+          "count": 48,
+          "description": "Open your first game!",
+          "id": 0,
+          "type": "GAME_LAUNCHES"
+        },
+        {
+          "condition": 1,
+          "name": "Newbie",
+          "count": 48,
+          "description": "Add your first game.",
+          "id": 5,
+          "type": "GAMES"
+        },
+        {
+          "condition": 1,
+          "name": "Primer Bait",
+          "count": 48,
+          "description": "Create your first post.",
+          "id": 9,
+          "type": "POSTS"
+        },
+        {
+          "condition": 0,
+          "name": "Welcome to GameHub",
+          "count": 48,
+          "description": "Glad to have you here!",
+          "id": 11,
+          "type": "GAMES"
+        }
+      ]
+    },
+    {
+      "feed": {"post": []},
+      "password": "secret",
+      "favoriteAchievements": 0,
+      "name": "persistent_user",
+      "nickname": "persistent_user",
+      "friend": [],
+      "description": "",
+      "gameList": [],
+      "id": 0,
+      "gamesQuant": 0,
+      "myAchievements": []
+    }
+  ]
 }
