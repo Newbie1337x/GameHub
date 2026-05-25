@@ -1,59 +1,69 @@
 package com.gamehub.ui.library;
 
 import com.gamehub.catalog.domain.Game;
-import com.gamehub.catalog.domain.Genre;
 import com.gamehub.core.ApplicationContext;
 import com.gamehub.core.exception.DuplicateElementException;
-import com.gamehub.core.exception.NonExistObjectException;
-import com.gamehub.identity.domain.User;
-import com.gamehub.ui.GameCellRender;
 import com.gamehub.core.utils.ResourceManager;
+import com.gamehub.core.utils.ImageFormatter;
+import com.gamehub.ui.GameCellRender;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
-import javax.swing.border.EtchedBorder;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.ArrayList;
 
 /**
- * Interface for managing the game library.
- * Refactored to use ApplicationContext and LibraryService.
+ * Cinematic Game Library interface.
+ * Implements a high-quality responsive design with Steam-inspired aesthetics.
+ * Refactored for maximum stability and predictable rendering.
  */
 public class LibraryGUI extends JPanel {
 
     protected final DefaultListModel<Game> gamesListModel = new DefaultListModel<>();
     protected final ApplicationContext context;
-    protected final User user;
+    protected final com.gamehub.identity.domain.User user;
     protected Game selectedGame;
 
     // UI Components
     private JList<Game> gamesList;
     private JButton playButton;
-    private JLabel lastPlayedL;
-    private JLabel genreL;
-    private JLabel platformL;
-    private JLabel releaseL;
-    private JTextArea descriptionL;
-    public static JLayeredPane imageLayered;
-    private JLabel imageL;
-    private JLabel addGamePlus;
-    private JButton addGame;
+    private JLabel lastPlayedLabel;
+    private JLabel genreLabel;
+    private JLabel platformLabel;
+    private JLabel releaseLabel;
+    private JTextArea descriptionArea;
+    
+    private JPanel rightPanel;
+    private JPanel headerContainer;
+    private JLabel gameTitleOverlay;
+    
+    private JButton addGameButton;
     private JButton sortButton;
-    private JPopupMenu popupList;
+    private JPopupMenu listPopup;
     private JPopupMenu sortMenu;
 
-    public LibraryGUI(ApplicationContext context, User user) {
+    public LibraryGUI(ApplicationContext context, com.gamehub.identity.domain.User user) {
         this.context = context;
         this.user = user;
+        
+        setupPanel();
         initComponents();
         
         gamesList.setModel(gamesListModel);
         gamesList.setCellRenderer(new GameCellRender());
 
         refreshList();
+    }
+
+    private void setupPanel() {
+        setOpaque(true);
+        setBackground(new Color(23, 26, 33));
+        // Strict sidebar vs content split
+        setLayout(new MigLayout("fill, insets 0, gap 0", "[280:280:280]0[grow, fill]", "[grow]"));
     }
 
     public void addGame(Game game) {
@@ -65,18 +75,18 @@ public class LibraryGUI extends JPanel {
         }
     }
 
-    private void addGameMouseClicked() {
-        GameGUI addgame = new GameGUI(context, this);
-        addgame.setVisible(true);
-    }
-
     private void updateInfo() {
         if (selectedGame != null) {
-            lastPlayedL.setText(selectedGame.getLastTime() != null ? selectedGame.getLastTimeFormatted() : "Never played.");
-            genreL.setText(selectedGame.getGenre() != null ? selectedGame.getGenre().toString() : "Unknown.");
-            platformL.setText(selectedGame.getPlatform());
-            releaseL.setText(selectedGame.getReleaseDate() != null ? selectedGame.getReleaseDate() : "Unknown.");
-            descriptionL.setText(selectedGame.getDescription() != null ? selectedGame.getDescription() : "No description available.");
+            gameTitleOverlay.setText(selectedGame.getTitle().toUpperCase());
+            lastPlayedLabel.setText(selectedGame.getLastTime() != null ? selectedGame.getLastTimeFormatted() : "NEVER PLAYED");
+            genreLabel.setText(selectedGame.getGenre() != null ? selectedGame.getGenre().toString().toUpperCase() : "UNKNOWN");
+            platformLabel.setText(selectedGame.getPlatform().toUpperCase());
+            releaseLabel.setText(selectedGame.getReleaseDate() != null ? selectedGame.getReleaseDate() : "UNKNOWN");
+            descriptionArea.setText(selectedGame.getDescription());
+            
+            headerContainer.repaint();
+            rightPanel.revalidate();
+            rightPanel.repaint();
         }
     }
 
@@ -84,8 +94,6 @@ public class LibraryGUI extends JPanel {
         if (selectedGame != null) {
             context.getLibraryService().launchGame(user, selectedGame);
             updateInfo();
-        } else {
-            JOptionPane.showMessageDialog(this, "No game selected.");
         }
     }
 
@@ -93,13 +101,6 @@ public class LibraryGUI extends JPanel {
         if (!e.getValueIsAdjusting()) {
             selectedGame = gamesList.getSelectedValue();
             updateInfo();
-            updatePics();
-        }
-    }
-
-    private void updatePics() {
-        if (selectedGame != null && selectedGame.getImage() != null) {
-            imageL.setIcon(selectedGame.getImage());
         }
     }
 
@@ -109,182 +110,210 @@ public class LibraryGUI extends JPanel {
             if (index != -1) {
                 gamesList.setSelectedIndex(index);
                 selectedGame = gamesList.getSelectedValue();
-                popupList.show(e.getComponent(), e.getX(), e.getY());
+                listPopup.show(e.getComponent(), e.getX(), e.getY());
             }
         }
     }
 
-    private void orderByFavorite() {
-        ArrayList<Game> games = new ArrayList<>();
-        ArrayList<Game> others = new ArrayList<>();
-
-        for (int i = 0; i < gamesListModel.getSize(); i++) {
-            Game g = gamesListModel.getElementAt(i);
-            if (g.getFavorite()) games.add(g);
-            else others.add(g);
-        }
-        gamesListModel.removeAllElements();
-        gamesListModel.addAll(games);
-        gamesListModel.addAll(others);
-    }
-
     private void initComponents() {
-        setLayout(new MigLayout("fill, insets 0", "[250:250:250][grow]", "[grow][]"));
-
-        // LEFT PANEL
-        JPanel leftPanel = new JPanel(new MigLayout("fill, insets 5", "[grow]", "[]0[grow]"));
+        // --- LEFT SIDEBAR ---
+        JPanel sidebar = new JPanel(new BorderLayout(0, 10));
+        sidebar.setBorder(new EmptyBorder(10, 15, 10, 15));
+        sidebar.setBackground(new Color(30, 35, 43));
         
-        sortButton = new JButton("Sort");
-        sortButton.setIcon(UIManager.getIcon("InternalFrame.minimizeIcon"));
+        sortButton = new JButton("ALL GAMES ▾");
+        styleSidebarButton(sortButton);
         sortButton.addActionListener(e -> sortMenu.show(sortButton, 0, sortButton.getHeight()));
+        sortButton.setPreferredSize(new Dimension(0, 30));
         
         gamesList = new JList<>();
+        gamesList.setOpaque(false);
         gamesList.addListSelectionListener(this::selectedGameChanged);
         gamesList.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) { gamesListRightClick(e); }
         });
+        
         JScrollPane scrollList = new JScrollPane(gamesList);
+        scrollList.setBorder(null);
+        scrollList.setOpaque(false);
+        scrollList.getViewport().setOpaque(false);
+        scrollList.setMinimumSize(new Dimension(0, 0));
         
-        leftPanel.add(sortButton, "left, wrap");
-        leftPanel.add(scrollList, "grow");
+        addGameButton = new JButton("+ ADD A GAME");
+        styleSidebarButton(addGameButton);
+        addGameButton.addActionListener(e -> new GameGUI(context, this).setVisible(true));
+        addGameButton.setPreferredSize(new Dimension(0, 35));
 
-        // RIGHT PANEL
-        JPanel rightPanel = new JPanel(new MigLayout("fill, insets 0", "[grow]", "[300:300:300][100:100:100][grow]"));
+        sidebar.add(sortButton, BorderLayout.NORTH);
+        sidebar.add(scrollList, BorderLayout.CENTER);
+        sidebar.add(addGameButton, BorderLayout.SOUTH);
+
+        // --- RIGHT CONTENT AREA ---
+        rightPanel = new JPanel(new MigLayout("fill, insets 0", "[grow, fill]", "[350:350:350][120:120:120][grow]"));
+        rightPanel.setOpaque(false);
+
+        // 1. Cinematic Header
+        gameTitleOverlay = new JLabel("SELECT A GAME");
+        gameTitleOverlay.setFont(new Font("Inter", Font.BOLD, 48));
+        gameTitleOverlay.setForeground(Color.WHITE);
+
+        headerContainer = new JPanel(new MigLayout("fill, insets 0 30 30 30", "[grow]", "[grow][]")) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                
+                if (selectedGame != null && selectedGame.getHeader() != null) {
+                    Image img = ((ImageIcon) selectedGame.getHeader()).getImage();
+                    g2d.drawImage(img, 0, 0, getWidth(), getHeight(), this);
+                }
+                
+                ImageIcon shadowIcon = ResourceManager.loadHeader("shadow.png");
+                if (shadowIcon != null) {
+                    g2d.drawImage(shadowIcon.getImage(), 0, 0, getWidth(), getHeight(), this);
+                }
+                
+                g2d.dispose();
+            }
+        };
+        headerContainer.setBackground(Color.BLACK);
+        headerContainer.add(gameTitleOverlay, "south");
+
+        // 2. Action Bar
+        JPanel actionBar = new JPanel(new MigLayout("fillx, insets 20 30 20 30", "[200:200:200][grow]", "fill"));
+        actionBar.setBackground(new Color(42, 71, 94, 200));
         
-        imageLayered = new JLayeredPane();
-        imageL = new JLabel();
-        imageL.setHorizontalAlignment(SwingConstants.CENTER);
-        imageL.setBounds(0, 0, 800, 300);
-        imageLayered.add(imageL, JLayeredPane.DEFAULT_LAYER);
-        
-        ImageIcon shadowIcon = ResourceManager.loadHeader("shadow.png");
-        JLabel shadow = new JLabel(shadowIcon);
-        shadow.setBounds(0, 0, 800, 300);
-        imageLayered.add(shadow, JLayeredPane.PALETTE_LAYER);
-        
-        JPanel statsPanel = new JPanel(new MigLayout("fillx, insets 10", "[150:150:150][grow]", "[]"));
         playButton = new JButton("PLAY");
-        playButton.setFont(new Font("Yu Gothic UI Light", Font.BOLD, 24));
-        playButton.setBackground(new Color(0x44c335));
-        playButton.setForeground(Color.white);
+        playButton.setFont(new Font("Inter", Font.BOLD, 28));
+        playButton.setBackground(new Color(90, 156, 40)); 
+        playButton.setForeground(Color.WHITE);
+        playButton.setFocusPainted(false);
+        playButton.setBorder(new LineBorder(new Color(255, 255, 255, 50), 1));
+        playButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         playButton.addActionListener(e -> playButtonMouseClicked());
         
-        JPanel infoGrid = new JPanel(new GridLayout(2, 4, 10, 5));
-        infoGrid.setOpaque(false);
-        infoGrid.add(createLabel("Last Played", true));
-        infoGrid.add(createLabel("Genre", true));
-        infoGrid.add(createLabel("Platform", true));
-        infoGrid.add(createLabel("Release Date", true));
-        
-        lastPlayedL = createLabel("-", false);
-        genreL = createLabel("-", false);
-        platformL = createLabel("-", false);
-        releaseL = createLabel("-", false);
-        
-        infoGrid.add(lastPlayedL);
-        infoGrid.add(genreL);
-        infoGrid.add(platformL);
-        infoGrid.add(releaseL);
-        
-        statsPanel.add(playButton, "growy, width 150!");
-        statsPanel.add(infoGrid, "growx");
+        JPanel statsGrid = new JPanel(new GridLayout(1, 4, 20, 0));
+        statsGrid.setOpaque(false);
+        statsGrid.add(createStatPanel("LAST PLAYED", lastPlayedLabel = new JLabel("-")));
+        statsGrid.add(createStatPanel("GENRE", genreLabel = new JLabel("-")));
+        statsGrid.add(createStatPanel("PLATFORM", platformLabel = new JLabel("-")));
+        statsGrid.add(createStatPanel("RELEASE DATE", releaseLabel = new JLabel("-")));
 
-        descriptionL = new JTextArea();
-        descriptionL.setEditable(false);
-        descriptionL.setLineWrap(true);
-        descriptionL.setWrapStyleWord(true);
-        descriptionL.setMargin(new Insets(10, 10, 10, 10));
-        JScrollPane scrollDesc = new JScrollPane(descriptionL);
-        scrollDesc.setBorder(new EtchedBorder());
+        actionBar.add(playButton, "grow, h 60!");
+        actionBar.add(statsGrid, "growx, gapleft 40");
 
-        rightPanel.add(imageLayered, "growx, wrap");
-        rightPanel.add(statsPanel, "growx, wrap");
-        rightPanel.add(scrollDesc, "grow");
-
-        // BOTTOM BAR
-        JPanel bottomBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 5));
-        addGamePlus = new JLabel("+");
-        addGamePlus.setFont(new Font("Arial", Font.BOLD, 20));
-        addGame = new JButton("Add a Game");
-        addGame.setBorder(null);
-        addGame.setContentAreaFilled(false);
-        addGame.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        addGame.addActionListener(e -> addGameMouseClicked());
+        // 3. Info Section
+        JPanel infoPanel = new JPanel(new MigLayout("fill, insets 30", "[grow]", "[]10[grow]"));
+        infoPanel.setOpaque(false);
         
-        bottomBar.add(addGamePlus);
-        bottomBar.add(addGame);
+        JLabel descTitle = new JLabel("ABOUT THIS GAME");
+        descTitle.setFont(new Font("Inter", Font.BOLD, 14));
+        descTitle.setForeground(new Color(103, 193, 245));
+        
+        descriptionArea = new JTextArea();
+        descriptionArea.setEditable(false);
+        descriptionArea.setOpaque(false);
+        descriptionArea.setForeground(new Color(172, 178, 184));
+        descriptionArea.setFont(new Font("Inter", Font.PLAIN, 15));
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setWrapStyleWord(true);
+        
+        JScrollPane scrollDesc = new JScrollPane(descriptionArea);
+        scrollDesc.setBorder(null);
+        scrollDesc.setOpaque(false);
+        scrollDesc.getViewport().setOpaque(false);
 
-        add(leftPanel, "growy");
+        infoPanel.add(descTitle, "wrap");
+        infoPanel.add(scrollDesc, "grow");
+
+        rightPanel.add(headerContainer, "grow, wrap");
+        rightPanel.add(actionBar, "growx, wrap");
+        rightPanel.add(infoPanel, "grow");
+
+        add(sidebar, "w 280:280:280, growy");
         add(rightPanel, "grow");
-        add(bottomBar, "span 2, growx");
 
         initMenus();
     }
 
-    private JLabel createLabel(String text, boolean title) {
-        JLabel label = new JLabel(text);
-        if (title) {
-            label.setFont(new Font("JetBrains Mono", Font.BOLD, 14));
-            label.setForeground(new Color(0xbabbb4));
-        } else {
-            label.setFont(new Font("JetBrains Mono", Font.PLAIN, 12));
-            label.setForeground(Color.GRAY);
-        }
-        return label;
+    private JPanel createStatPanel(String title, JLabel valueLabel) {
+        JPanel p = new JPanel(new MigLayout("insets 0", "[grow]", "[]2[]"));
+        p.setOpaque(false);
+        JLabel t = new JLabel(title);
+        t.setFont(new Font("Inter", Font.BOLD, 10));
+        t.setForeground(new Color(143, 152, 160));
+        valueLabel.setFont(new Font("Inter", Font.BOLD, 12));
+        valueLabel.setForeground(Color.WHITE);
+        p.add(t, "wrap");
+        p.add(valueLabel);
+        return p;
+    }
+
+    private void styleSidebarButton(JButton btn) {
+        btn.setBackground(new Color(45, 50, 60));
+        btn.setForeground(new Color(200, 200, 200));
+        btn.setFont(new Font("Inter", Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setBorder(new EmptyBorder(5, 10, 5, 10));
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) { btn.setBackground(new Color(60, 65, 75)); btn.setForeground(Color.WHITE); }
+            @Override
+            public void mouseExited(MouseEvent e) { btn.setBackground(new Color(45, 50, 60)); btn.setForeground(new Color(200, 200, 200)); }
+        });
     }
 
     private void initMenus() {
-        popupList = new JPopupMenu();
-        JMenuItem play = new JMenuItem("Play");
-        play.addActionListener(e -> playButtonMouseClicked());
-        JMenuItem favorite = new JMenuItem("Toggle Favorite");
-        favorite.addActionListener(e -> {
-            selectedGame.setFavorite(!selectedGame.getFavorite());
-            orderByFavorite();
-        });
-        JMenuItem modify = new JMenuItem("Modify");
-        modify.addActionListener(e -> {
-            GameGUI gui = new GameGUI(context, selectedGame, this);
-            gui.setVisible(true);
-        });
-        JMenuItem delete = new JMenuItem("Delete");
-        delete.addActionListener(e -> {
-            try {
-                context.getLibraryService().removeGame(user, selectedGame);
+        listPopup = new JPopupMenu();
+        JMenuItem fav = new JMenuItem("Toggle Favorite");
+        fav.addActionListener(e -> {
+            if (selectedGame != null) {
+                selectedGame.setFavorite(!selectedGame.isFavorite());
                 refreshList();
-            } catch (Exception ex) {
-                ex.printStackTrace();
             }
         });
-        popupList.add(play);
-        popupList.add(favorite);
-        popupList.add(modify);
-        popupList.add(delete);
-
+        listPopup.add(fav);
+        
+        JMenuItem edit = new JMenuItem("Modify Game...");
+        edit.addActionListener(e -> {
+            if (selectedGame != null) {
+                new GameGUI(context, selectedGame, this).setVisible(true);
+            }
+        });
+        listPopup.add(edit);
+        
+        JMenuItem delete = new JMenuItem("Delete Game");
+        delete.addActionListener(e -> {
+            if (selectedGame != null) {
+                int option = JOptionPane.showConfirmDialog(this, 
+                    "Are you sure you want to delete " + selectedGame.getTitle() + "?", 
+                    "Delete Game", JOptionPane.YES_NO_OPTION);
+                if (option == JOptionPane.YES_OPTION) {
+                    context.getLibraryService().removeGame(user, selectedGame);
+                    refreshList();
+                }
+            }
+        });
+        listPopup.add(delete);
+        
         sortMenu = new JPopupMenu();
-        JMenuItem name = new JMenuItem("Name");
-        name.addActionListener(e -> {
-            context.getLibraryService().sortByName(user);
-            refreshList();
-        });
-        JMenuItem last = new JMenuItem("Last Played");
-        last.addActionListener(e -> {
-            context.getLibraryService().sortByLastPlayed(user);
-            refreshList();
-        });
-        JMenuItem count = new JMenuItem("Play Count");
-        count.addActionListener(e -> {
-            context.getLibraryService().sortByPlayCount(user);
-            refreshList();
-        });
-        sortMenu.add(name);
-        sortMenu.add(last);
-        sortMenu.add(count);
+        sortMenu.add(new JMenuItem("By Name")).addActionListener(e -> { context.getLibraryService().sortByName(user); refreshList(); });
+        sortMenu.add(new JMenuItem("By Last Played")).addActionListener(e -> { context.getLibraryService().sortByLastPlayed(user); refreshList(); });
+        sortMenu.add(new JMenuItem("By Play Count")).addActionListener(e -> { context.getLibraryService().sortByPlayCount(user); refreshList(); });
     }
 
     public void refreshList() {
+        Game previouslySelected = gamesList.getSelectedValue();
         gamesListModel.removeAllElements();
-        gamesListModel.addAll(user.getGameList());
+        user.getGameList().forEach(gamesListModel::addElement);
+        if (previouslySelected != null && gamesListModel.contains(previouslySelected)) {
+            gamesList.setSelectedValue(previouslySelected, true);
+        } else if (!gamesListModel.isEmpty()) {
+            gamesList.setSelectedIndex(0);
+        }
     }
 }
