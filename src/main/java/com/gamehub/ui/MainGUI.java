@@ -47,7 +47,7 @@ public class MainGUI extends JFrame {
         setupFrame();
         
         libraryGUI = new LibraryGUI(context, selectedUser);
-        profileGUI = new ProfileGui(context, selectedUser);
+        profileGUI = new ProfileGui(context, selectedUser, this);
 
         initComponents();
         
@@ -91,24 +91,27 @@ public class MainGUI extends JFrame {
         userPanel.setOpaque(false);
         userPanel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        userLabel = new JLabel(selectedUser.getName().toUpperCase());
+        userLabel = new JLabel();
         userLabel.setFont(new Font("Inter", Font.BOLD, 13));
         userLabel.setForeground(new Color(0xc1dbf4));
 
         avatarLabel = new JLabel();
-        updateAvatar();
+        
+        initUserMenu();
+        updateTopBar();
 
         userPanel.add(userLabel);
         userPanel.add(avatarLabel, "width 32!, height 32!");
         
-        userPanel.addMouseListener(new MouseAdapter() {
+        MouseAdapter menuTrigger = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 userMenu.show(userPanel, 0, userPanel.getHeight());
             }
-        });
-
-        initUserMenu();
+        };
+        userPanel.addMouseListener(menuTrigger);
+        userLabel.addMouseListener(menuTrigger);
+        avatarLabel.addMouseListener(menuTrigger);
 
         topBar.add(libraryNavBtn, "gapright 20");
         topBar.add(profileNavBtn, "gapright 20");
@@ -130,6 +133,7 @@ public class MainGUI extends JFrame {
         userMenu = new JPopupMenu();
         JMenuItem changeAccount = new JMenuItem("Change Account...");
         changeAccount.addActionListener(e -> {
+            context.getAuthService().update(selectedUser);
             context.saveState();
             this.dispose();
             new LoginGUI(context).setVisible(true);
@@ -137,6 +141,7 @@ public class MainGUI extends JFrame {
         
         JMenuItem exit = new JMenuItem("Exit");
         exit.addActionListener(e -> {
+            context.getAuthService().update(selectedUser);
             context.saveState();
             System.exit(0);
         });
@@ -187,11 +192,20 @@ public class MainGUI extends JFrame {
         }
     }
 
+    public void updateTopBar() {
+        String displayName = selectedUser.getNickname();
+        if (displayName == null || displayName.isEmpty()) {
+            displayName = selectedUser.getName();
+        }
+        userLabel.setText(displayName.toUpperCase());
+        updateAvatar();
+    }
+
     public void updateAvatar() {
         if (selectedUser.getProfileImage() != null) {
-            avatarLabel.setIcon(ImageFormatter.upscaleIco(selectedUser.getProfileImage(), 32, 32));
+            avatarLabel.setIcon(ImageFormatter.makeCircularIcon(selectedUser.getProfileImage(), 32));
         } else {
-            avatarLabel.setIcon(ResourceManager.loadHeader("defaultProfilePicThumb.jpg"));
+            avatarLabel.setIcon(ImageFormatter.makeCircularIcon(ResourceManager.loadHeader("defaultProfilePicThumb.jpg"), 32));
         }
     }
 }
