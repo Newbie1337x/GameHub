@@ -1,54 +1,31 @@
 package com.gamehub;
+
 import com.formdev.flatlaf.intellijthemes.FlatOneDarkIJTheme;
-import com.gamehub.ui.auth.LoginGUI;
+import com.gamehub.core.ApplicationContext;
 import com.gamehub.core.storage.JsonUtil;
-import com.gamehub.core.Manager;
+import com.gamehub.ui.auth.LoginGUI;
+
 import javax.swing.*;
 
 /**
- * Clase principal que inicia la aplicación GameHub.
- * Esta clase se encarga de cargar la configuración, inicializar la interfaz de usuario
- * y gestionar la lógica de la aplicación al inicio.
+ * Main entry point for GameHub.
  */
 public class Main {
     public static void main(String[] args) {
-
-        // Inicialización del gestor
-        Manager manager;
-
-        // Si el jsonUtil tiene algo lo carga
-        if (JsonUtil.leerManager() != null) {
-            manager = JsonUtil.leerManager();
-        }else//sino, se inicializa de cero el manager, haciendo que no se cree constantemente el arreglo de Achievements
-        {
-            manager= new Manager();
-        }
-
-        // Verificar y cargar los logros (achievements) si el gestor no es nulo
-        if (manager != null) {
-            manager.loadAllImages();
-            manager.createAchievements();
-            manager.verifyAchievements();
-        }
-
-        // Configuración del tema de la interfaz de usuario
         FlatOneDarkIJTheme.setup();
 
-        // Crear el JFrame para la interfaz de usuario
-        LoginGUI loginGUI = new LoginGUI(manager);
+        ApplicationContext context = new ApplicationContext();
 
-        // Configurar y mostrar el LoginGUI
-        loginGUI.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Cerrar la aplicación al salir
-        loginGUI.setSize(670, 470); // Tamaño del JFrame
-        loginGUI.setLocationRelativeTo(null); // Centrar el JFrame en la pantalla
-        loginGUI.setVisible(true); // Mostrar el JFrame
+        // Load existing state
+        var state = JsonUtil.leerEstado();
+        if (state != null) {
+            context.getAuthService().getAllUsers().addAll(state.users());
+            // Optionally merge achievements if they are dynamic
+        }
 
-        // Guardar el estado del gestor en un archivo JSON
-        JsonUtil.guardar("manager.json", loginGUI.getManager().toJson());
-        System.out.println(loginGUI.getManager().toString());
+        SwingUtilities.invokeLater(() -> {
+            LoginGUI loginGUI = new LoginGUI(context);
+            loginGUI.setVisible(true);
+        });
     }
 }
-
-
-//gracias por ver :)
-//en honor a alan arruti
