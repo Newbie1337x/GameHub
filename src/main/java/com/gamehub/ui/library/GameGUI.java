@@ -20,6 +20,7 @@ public class GameGUI extends JDialog {
     private final LibraryGUI libraryGUI;
     private final ApplicationContext context;
     private final Game initialGame;
+    private final Game currentGame;
 
     // UI Components
     private JTextField pathField;
@@ -37,6 +38,7 @@ public class GameGUI extends JDialog {
         this.context = context;
         this.initialGame = selectedGame;
         this.libraryGUI = libraryGUI;
+        this.currentGame = selectedGame != null ? selectedGame : new Game();
         
         initComponents();
         if (selectedGame != null) {
@@ -58,7 +60,22 @@ public class GameGUI extends JDialog {
         if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             File selectedFile = chooser.getSelectedFile();
             Game tempGame = context.getLibraryService().createGameFromFile(selectedFile);
-            setLabels(tempGame);
+            
+            // Copy metadata from enriched tempGame to currentGame
+            currentGame.setPath(tempGame.getPath());
+            currentGame.setTitle(tempGame.getTitle());
+            currentGame.setAppid(tempGame.getAppid());
+            currentGame.setAppidIGDB(tempGame.getAppidIGDB());
+            currentGame.setDescription(tempGame.getDescription());
+            currentGame.setReleaseDate(tempGame.getReleaseDate());
+            currentGame.setHeaderURL(tempGame.getHeaderURL());
+            currentGame.setImageURL(tempGame.getImageURL());
+            currentGame.setGenre(tempGame.getGenre());
+            currentGame.setIcon(tempGame.getIcon());
+            currentGame.setHeader(tempGame.getHeader());
+            currentGame.setImage(tempGame.getImage());
+
+            setLabels(currentGame);
             pathField.setText(selectedFile.getAbsolutePath());
         }
     }
@@ -74,24 +91,32 @@ public class GameGUI extends JDialog {
     }
 
     private void okButtonMouseClicked() {
-        Game game = new Game();
-        game.setTitle(titleField.getText());
-        game.setReleaseDate(releaseField.getText());
-        game.setAppidIGDB(igdbField.getText());
-        game.setDescription(descriptionField.getText());
-        game.setAppid(steamField.getText());
-        game.setPath(new File(pathField.getText()));
-        game.setGenre((Genre) genreBox.getSelectedItem());
+        currentGame.setTitle(titleField.getText());
+        currentGame.setReleaseDate(releaseField.getText());
+        currentGame.setAppidIGDB(igdbField.getText());
+        currentGame.setDescription(descriptionField.getText());
+        currentGame.setAppid(steamField.getText());
+        
+        String pathText = pathField.getText();
+        if (pathText != null && !pathText.isEmpty()) {
+            currentGame.setPath(new File(pathText));
+        }
+        currentGame.setGenre((Genre) genreBox.getSelectedItem());
         
         // Finalize metadata extraction
-        game.setIcon(game.extractIcon());
-        game.setImages();
+        currentGame.setIcon(currentGame.extractIcon());
+        
+        if (currentGame.getHeaderURL() == null || currentGame.getHeaderURL().isEmpty()) {
+            context.getLibraryService().enrichGameData(currentGame);
+        } else {
+            currentGame.setImages();
+        }
 
         if (initialGame != null) {
             context.getLibraryService().removeGame(libraryGUI.user, initialGame);
         }
         
-        libraryGUI.addGame(game);
+        libraryGUI.addGame(currentGame);
         dispose();
     }
 
