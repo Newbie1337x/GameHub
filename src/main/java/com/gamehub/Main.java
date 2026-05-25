@@ -3,6 +3,7 @@ package com.gamehub;
 import com.formdev.flatlaf.intellijthemes.FlatOneDarkIJTheme;
 import com.gamehub.core.ApplicationContext;
 import com.gamehub.core.storage.JsonUtil;
+import com.gamehub.identity.domain.User;
 import com.gamehub.ui.auth.LoginGUI;
 
 import javax.swing.*;
@@ -15,6 +16,9 @@ public class Main {
         FlatOneDarkIJTheme.setup();
 
         ApplicationContext context = new ApplicationContext();
+
+        // Create default test user
+        context.getAuthService().register(new User("a", "a"));
 
         // Load existing state
         var state = JsonUtil.leerEstado();

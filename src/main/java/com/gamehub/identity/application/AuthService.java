@@ -26,8 +26,8 @@ public class AuthService {
             throw new DuplicateElementException("User already exists.");
         }
 
-        if (user.getPassword() == null || user.getPassword().length() < 6) {
-            throw new StringTooShort("Password is too weak (min 6 characters).");
+        if (user.getPassword() == null || user.getPassword().isEmpty()) {
+            throw new StringTooShort("Password cannot be empty.");
         }
 
         if (user.getName() == null || user.getName().isBlank()) {
