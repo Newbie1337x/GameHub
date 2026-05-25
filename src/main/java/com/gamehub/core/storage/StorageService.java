@@ -24,9 +24,19 @@ public class StorageService {
         authService.getAllUsers().forEach(User::saveAllImages);
     }
 
-    public void load(AuthService authService) {
-        // The current JsonUtil/Manager logic loads from file implicitly or via manual parsing
-        // For now, we delegate the heavy lifting to the existing User/Game internal logic
-        authService.getAllUsers().forEach(User::loadAllImages);
+    public void load(AuthService authService, com.gamehub.social.application.AchievementService achievementService) {
+        for (User user : authService.getAllUsers()) {
+            java.util.TreeSet<com.gamehub.social.domain.Achievement> reconciled = new java.util.TreeSet<>();
+            for (com.gamehub.social.domain.Achievement saved : user.getMyAchievements()) {
+                com.gamehub.social.domain.Achievement catalogAch = achievementService.getCatalog().values().stream()
+                        .flatMap(java.util.ArrayList::stream)
+                        .filter(a -> a.getId() == saved.getId() || a.getName().equals(saved.getName()))
+                        .findFirst()
+                        .orElse(saved);
+                reconciled.add(catalogAch);
+            }
+            user.setMyAchievements(reconciled);
+            user.loadAllImages();
+        }
     }
 }
