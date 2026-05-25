@@ -6,6 +6,7 @@ import com.gamehub.ui.auth.LoginGUI;
 import com.gamehub.ui.library.LibraryGUI;
 import com.gamehub.ui.profile.ProfileGui;
 import com.gamehub.core.utils.ImageFormatter;
+import com.gamehub.core.utils.ResourceManager;
 
 import javax.swing.*;
 import javax.swing.border.MatteBorder;
@@ -51,8 +52,10 @@ public class MainGUI extends JFrame {
         container.add(profileGUI, "Profile");
         userNameText.setText(selectedUser.getName());
 
-        ImageIcon imageIcon = new ImageIcon(getClass().getResource("/gamhub2.png"));
-        this.setIconImage(imageIcon.getImage());
+        ImageIcon imageIcon = ResourceManager.loadIcon("/gamhub2.png");
+        if (imageIcon != null) {
+            this.setIconImage(imageIcon.getImage());
+        }
 
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setSize(1024, 768);
@@ -171,7 +174,8 @@ public class MainGUI extends JFrame {
         userNameText.setBounds(95, 0, 86, 24);
         layeredPane1.add(userNameText, JLayeredPane.DEFAULT_LAYER);
 
-        profileImage.setIcon(new ImageIcon(getClass().getResource("/com/gamehub/images/headers/defaultProfilePicThumb.jpg")));
+        ImageIcon defaultThumb = ResourceManager.loadHeader("defaultProfilePicThumb.jpg");
+        if (defaultThumb != null) profileImage.setIcon(defaultThumb);
         profileImage.setBounds(70, 2, 20, 20);
         layeredPane1.add(profileImage, JLayeredPane.DEFAULT_LAYER);
 

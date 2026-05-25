@@ -5,6 +5,7 @@ import com.gamehub.core.exception.DuplicateElementException;
 import com.gamehub.core.exception.StringTooShort;
 import com.gamehub.identity.domain.User;
 import com.gamehub.ui.MainGUI;
+import com.gamehub.core.utils.ResourceManager;
 
 import javax.swing.*;
 import javax.swing.border.EtchedBorder;
@@ -41,17 +42,13 @@ public class LoginGUI extends JFrame {
         initComponents();
     }
 
-    private static String passwordToString(char[] password) {
-        return new String(password);
-    }
-
     public ApplicationContext getContext() {
         return context;
     }
 
     private void okButtonMouseClicked(MouseEvent e) {
         String username = userField.getText();
-        String password = passwordToString(passwordField1.getPassword());
+        String password = new String(passwordField1.getPassword());
         
         if (register) {
             try {
@@ -123,7 +120,9 @@ public class LoginGUI extends JFrame {
 
         rememberMeCheck.setVisible(false);
 
-        okButton.setIcon(new ImageIcon(getClass().getResource("/com/gamehub/images/headers/signButton.png")));
+        ImageIcon okIcon = ResourceManager.loadHeader("signButton.png");
+        if (okIcon != null) okButton.setIcon(okIcon);
+        
         okButton.setBorder(new EtchedBorder());
         okButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         okButton.addMouseListener(new MouseAdapter() {
@@ -134,7 +133,9 @@ public class LoginGUI extends JFrame {
         passwordWarning.setForeground(new Color(0xd23d41));
         passwordWarning.setVisible(false);
 
-        gamehubIcon.setIcon(new ImageIcon(getClass().getResource("/com/gamehub/images/headers/hubIco.png")));
+        ImageIcon hubIcon = ResourceManager.loadHeader("hubIco.png");
+        if (hubIcon != null) gamehubIcon.setIcon(hubIcon);
+        
         gamehubL.setFont(new Font("Yu Gothic", Font.PLAIN, 25));
 
         createAccountButton.setBorder(null);

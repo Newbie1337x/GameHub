@@ -7,6 +7,7 @@ import com.gamehub.core.exception.DuplicateElementException;
 import com.gamehub.core.exception.NonExistObjectException;
 import com.gamehub.identity.domain.User;
 import com.gamehub.ui.GameCellRender;
+import com.gamehub.core.utils.ResourceManager;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -157,7 +158,8 @@ public class LibraryGUI extends JPanel {
         imageL.setBounds(0, 0, 800, 300);
         imageLayered.add(imageL, JLayeredPane.DEFAULT_LAYER);
         
-        JLabel shadow = new JLabel(new ImageIcon(getClass().getResource("/com/gamehub/images/headers/shadow.png")));
+        ImageIcon shadowIcon = ResourceManager.loadHeader("shadow.png");
+        JLabel shadow = new JLabel(shadowIcon);
         shadow.setBounds(0, 0, 800, 300);
         imageLayered.add(shadow, JLayeredPane.PALETTE_LAYER);
         

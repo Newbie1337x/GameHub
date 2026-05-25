@@ -3,6 +3,7 @@ package com.gamehub.ui.profile;
 import com.gamehub.core.ApplicationContext;
 import com.gamehub.core.exception.DuplicateElementException;
 import com.gamehub.core.utils.ImageFormatter;
+import com.gamehub.core.utils.ResourceManager;
 import com.gamehub.catalog.domain.Game;
 import com.gamehub.social.domain.Achievement;
 import com.gamehub.social.domain.Post;
@@ -81,7 +82,7 @@ public class ProfileGui extends JPanel {
     }
 
     public void updateProfile() {
-        usernameNameLabel.setText(currentUser.getNickname().isEmpty() ? currentUser.getName() : currentUser.getNickname());
+        usernameNameLabel.setText(currentUser.getNickname() == null || currentUser.getNickname().isEmpty() ? currentUser.getName() : currentUser.getNickname());
         descriptionLabel.setText(currentUser.getDescription());
 
         Icon profileIcon = currentUser.getProfileImage();
@@ -133,7 +134,8 @@ public class ProfileGui extends JPanel {
 
         // HEADER SECTION
         JPanel headerPanel = new JPanel(new MigLayout("insets 0", "[180:180:180][grow]", "[160:160:160]"));
-        profileImageL = new JLabel(new ImageIcon(getClass().getResource("/com/gamehub/images/headers/defaultProfilePic.jpg")));
+        ImageIcon defaultPic = ResourceManager.loadHeader("defaultProfilePic.jpg");
+        profileImageL = new JLabel(defaultPic);
         profileImageL.setBorder(new LineBorder(new Color(0x1a99eb), 3));
         
         JPanel namePanel = new JPanel(new MigLayout("insets 10", "[grow]", "[]5[]"));
@@ -154,7 +156,7 @@ public class ProfileGui extends JPanel {
         headerPanel.add(profileImageL, "growy");
         headerPanel.add(namePanel, "grow");
 
-        // BADGE SECTION (Top Right)
+        // BADGE SECTION
         JPanel badgePanel = new JPanel(new MigLayout("insets 10", "[72:72:72][grow]", "[]"));
         badgePanel.setBorder(new TitledBorder("Latest Achievement"));
         lastAchievementImage = new JLabel();
@@ -163,7 +165,7 @@ public class ProfileGui extends JPanel {
         badgePanel.add(lastAchievementImage, "width 72!, height 56!");
         badgePanel.add(lastAchievementName, "growx");
 
-        // MIDDLE SECTION: Last Played & Achievements List
+        // MIDDLE SECTION
         lastPlayedPanel = new JPanel(new MigLayout("fillx", "[200:200:200][grow]", "[]"));
         lastPlayedPanel.setBorder(new TitledBorder("Last Played"));
         lastGameImage = new JLabel();
@@ -174,7 +176,7 @@ public class ProfileGui extends JPanel {
         lastGameInfo.setEditable(false);
         lastGameInfo.setOpaque(false);
         
-        lastPlayedPanel.add(lastGameImage, "width 200!, height 120!, spany 2");
+        lastPlayedPanel.add(lastGameImage, "w 200!, h 120!, spany 2");
         lastPlayedPanel.add(lastGameL, "growx, wrap");
         lastPlayedPanel.add(lastGameInfo, "growx, growy");
 
@@ -184,7 +186,7 @@ public class ProfileGui extends JPanel {
         achievmentList.setCellRenderer(new AchievementCellRender());
         achievementsListPanel.add(new JScrollPane(achievmentList), "grow");
 
-        // BOTTOM SECTION: Feed & Friends
+        // BOTTOM SECTION
         JPanel feedPanel = new JPanel(new MigLayout("fill", "[grow]", "[][grow]"));
         JButton postBtn = new JButton("Create Post");
         postBtn.addActionListener(e -> postDialog.setVisible(true));
@@ -222,7 +224,6 @@ public class ProfileGui extends JPanel {
         });
         friendsPanel.add(new JScrollPane(friendList), "grow");
 
-        // Assembly
         mainPanel.add(headerPanel, "growx");
         mainPanel.add(badgePanel, "grow, wrap");
         mainPanel.add(lastPlayedPanel, "growx");
@@ -234,7 +235,6 @@ public class ProfileGui extends JPanel {
     }
 
     private void initDialogs() {
-        // Modify Dialog
         modifyDialog = new JDialog((Frame)null, "Modify Profile", true);
         modifyDialog.setLayout(new MigLayout("wrap 2, insets 20", "[][grow]"));
         modifyNameField = new JTextField(20);
@@ -265,7 +265,6 @@ public class ProfileGui extends JPanel {
         modifyDialog.add(apply, "span 2, right");
         modifyDialog.pack();
 
-        // Add Friend Dialog
         addFriendDialog = new JDialog((Frame)null, "Add Friend", true);
         addFriendDialog.setLayout(new MigLayout("insets 20", "[grow][]"));
         addFriendField = new JTextField(20);
@@ -284,7 +283,6 @@ public class ProfileGui extends JPanel {
         addFriendDialog.add(addBtn);
         addFriendDialog.pack();
 
-        // Post Dialog
         postDialog = new JDialog((Frame)null, "New Post", true);
         postDialog.setLayout(new MigLayout("insets 20", "[grow]"));
         postField = new JTextPane();
@@ -298,7 +296,6 @@ public class ProfileGui extends JPanel {
         postDialog.add(sendBtn, "right");
         postDialog.pack();
 
-        // Popups
         deletePostPopup = new JPopupMenu();
         JMenuItem delPost = new JMenuItem("Delete Post");
         delPost.addActionListener(e -> {
