@@ -7,10 +7,7 @@ import com.gamehub.social.domain.Post;
 import com.gamehub.social.domain.Feed;
 import com.gamehub.catalog.domain.Genre;
 import com.gamehub.social.domain.AchievType;
-import com.gamehub.core.storage.JsonConvertible;
-import com.gamehub.core.Manager;
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.*;
@@ -21,16 +18,10 @@ import java.util.HashMap;
 import java.util.TreeSet;
 
 /**
- * Clase JsonUtil que proporciona métodos para convertir objetos a JSON y viceversa.
+ * Utility for JSON serialization/deserialization.
  */
 public class JsonUtil {
 
-    /**
-     * Convierte una colección de objetos en un JSONArray.
-     *
-     * @param arr La colección de objetos a convertir.
-     * @return Un JSONArray que representa la colección de objetos.
-     */
     public static JSONArray toJsonArray(Collection<?> arr) {
         JSONArray jsonArray = new JSONArray();
         for (Object o : arr) {
@@ -41,16 +32,8 @@ public class JsonUtil {
         return jsonArray;
     }
 
-    /**
-     * Convierte un mapa de logros en un JSONArray.
-     *
-     * @param achievementsMap Un HashMap que contiene logros agrupados por tipo.
-     * @return Un JSONArray que representa los logros.
-     */
     public static JSONArray achievementsToJSONArray(HashMap<AchievType, ArrayList<Achievement>> achievementsMap) {
         JSONArray achievements = new JSONArray();
-
-        // Iteramos sobre las entradas del HashMap
         for (ArrayList<Achievement> achievementList : achievementsMap.values()) {
             for (Achievement achievement : achievementList) {
                 achievements.put(achievement.toJson());
@@ -59,59 +42,30 @@ public class JsonUtil {
         return achievements;
     }
 
-    /**
-     * Convierte un JSONArray en un HashMap de logros agrupados por tipo.
-     *
-     * @param m El JSONArray que contiene los logros.
-     * @return Un HashMap que mapea tipos de logros a listas de logros.
-     */
-    public static HashMap<AchievType, ArrayList<Achievement>> JsonToManagerMap(JSONArray m) {
-        HashMap<AchievType, ArrayList<Achievement>> manager = new HashMap<>();
-
+    public static HashMap<AchievType, ArrayList<Achievement>> jsonToAchievementMap(JSONArray m) {
+        HashMap<AchievType, ArrayList<Achievement>> map = new HashMap<>();
         for (int i = 0; i < m.length(); i++) {
             JSONObject achievementJson = m.getJSONObject(i);
             AchievType type = AchievType.valueOf(achievementJson.getString("type"));
             Achievement achievement = JSONObjectToAchievement(achievementJson);
 
-            if (!manager.containsKey(type)) {
-                manager.put(type, new ArrayList<>());
-            }
-            manager.get(type).add(achievement);
+            map.computeIfAbsent(type, k -> new ArrayList<>()).add(achievement);
         }
-        return manager;
+        return map;
     }
 
-    /**
-     * Convierte un JSONObject en un Manager.
-     *
-     * @param m El JSONObject que contiene la información del Manager.
-     * @return Un objeto Manager.
-     */
-    public static Manager JSONtoManager(JSONObject m) {
-        Manager manager = new Manager();
-        manager.setUsers(JSONToUsers(m.getJSONArray("users")));
-        manager.setAchievement(JsonToManagerMap(m.getJSONArray("achievement")));
-        return manager;
+    public static PersistenceState jsonToState(JSONObject m) {
+        TreeSet<User> users = JSONToUsers(m.getJSONArray("users"));
+        HashMap<AchievType, ArrayList<Achievement>> achievements = jsonToAchievementMap(m.getJSONArray("achievement"));
+        return new PersistenceState(users, achievements);
     }
 
-    /**
-     * Convierte un JSONObject en un Feed.
-     *
-     * @param f El JSONObject que contiene la información del Feed.
-     * @return Un objeto Feed.
-     */
     public static Feed JSONToFeed(JSONObject f) {
         Feed feed = new Feed();
         feed.setPosts(JSONtoPosts(f.getJSONArray("post")));
         return feed;
     }
 
-    /**
-     * Convierte un JSONObject en un Post.
-     *
-     * @param m El JSONObject que contiene la información del Post.
-     * @return Un objeto Post.
-     */
     public static Post JSONtoPost(JSONObject m) {
         Post post = new Post("");
         post.setMessage(m.getString("message"));
@@ -120,12 +74,6 @@ public class JsonUtil {
         return post;
     }
 
-    /**
-     * Convierte un JSONArray en una lista de Posts.
-     *
-     * @param m El JSONArray que contiene los Posts.
-     * @return Una lista de objetos Post.
-     */
     public static ArrayList<Post> JSONtoPosts(JSONArray m) {
         ArrayList<Post> posts = new ArrayList<>();
         for (int i = 0; i < m.length(); i++) {
@@ -134,12 +82,6 @@ public class JsonUtil {
         return posts;
     }
 
-    /**
-     * Convierte un JSONObject en un User.
-     *
-     * @param u El JSONObject que contiene la información del User.
-     * @return Un objeto User.
-     */
     public static User JSONToUser (JSONObject u) {
         User user = new User();
         user.setId(u.getInt("id"));
@@ -155,12 +97,6 @@ public class JsonUtil {
         return user;
     }
 
-    /**
-     * Convierte un JSONArray en un conjunto de Users.
-     *
-     * @param u El JSONArray que contiene los Users.
-     * @return Un TreeSet de objetos User.
-     */
     public static TreeSet<User> JSONToUsers(JSONArray u) {
         TreeSet<User> users = new TreeSet<>();
         for (int i = 0; i < u.length(); i++) {
@@ -169,12 +105,6 @@ public class JsonUtil {
         return users;
     }
 
-    /**
-     * Convierte un JSONArray en un conjunto de amigos.
-     *
-     * @param f El JSONArray que contiene los amigos.
-     * @return Un TreeSet de cadenas que representan los amigos.
-     */
     public static TreeSet<String> JSONtoFriends(JSONArray f) {
         TreeSet<String> friends = new TreeSet<>();
         for (int i = 0; i < f.length(); i++) {
@@ -183,12 +113,6 @@ public class JsonUtil {
         return friends;
     }
 
-    /**
-     * Convierte un JSONObject en un Achievement.
-     *
-     * @param a El JSONObject que contiene la información del Achievement.
-     * @return Un objeto Achievement.
-     */
     public static Achievement JSONObjectToAchievement(JSONObject a) {
         Achievement ach = new Achievement();
         ach.setId(a.getInt("id"));
@@ -201,12 +125,6 @@ public class JsonUtil {
         return ach;
     }
 
-    /**
-     * Convierte un JSONObject en un Game.
-     *
-     * @param u El JSONObject que contiene la información del Game.
-     * @return Un objeto Game.
-     */
     public static Game JSONToGame(JSONObject u) {
         Game game = new Game();
         game.setGameLaunches(u.getInt("gameLaunches"));
@@ -227,12 +145,6 @@ public class JsonUtil {
         return game;
     }
 
-    /**
-     * Convierte un JSONArray en una lista de Games.
-     *
-     * @param a El JSONArray que contiene los Games.
-     * @return Una lista de objetos Game.
-     */
     public static ArrayList<Game> JSONArrayToGames(JSONArray a) {
         ArrayList<Game> games = new ArrayList<>();
         for (int i = 0; i < a.length(); i++) {
@@ -241,50 +153,35 @@ public class JsonUtil {
         return games;
     }
 
-    /**
-     * Guarda un JSONObject en un archivo.
-     *
-     * @param nombreArchivo El nombre del archivo donde se guardará el contenido.
-     * @param contenido     El JSONObject que se va a guardar.
-     */
     public static void guardar(String nombreArchivo, JSONObject contenido) {
         File file = new File(nombreArchivo);
         try (FileWriter fileWriter = new FileWriter(file)) {
-            fileWriter.write(contenido.toString(2)); // Escribe el contenido formateado
+            fileWriter.write(contenido.toString(2));
             fileWriter.flush();
         } catch (IOException e) {
             System.out.println("Error al guardar el archivo: " + e.getMessage());
         }
     }
 
-    /**
-     * Lee un Manager desde un archivo JSON.
-     *
-     * @return Un objeto Manager leído del archivo, o null si ocurre un error.
-     */
-    public static Manager leerManager() {
+    public static PersistenceState leerEstado() {
         File file = new File("manager.json");
+        if (!file.exists()) return null;
+        
         StringBuilder jsonContent = new StringBuilder();
-
-        // Leer el archivo JSON y almacenar el contenido en jsonContent
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String linea = reader.readLine();
-            while (linea != null) {
+            String linea;
+            while ((linea = reader.readLine()) != null) {
                 jsonContent.append(linea);
-                linea = reader.readLine();
             }
         } catch (IOException e) {
-            System.out.println("Error al leer el archivo: " + e.getMessage());
             return null;
         }
-        Manager manager;
+        
         try {
             JSONObject jsonObject = new JSONObject(jsonContent.toString());
-            manager = JSONtoManager(jsonObject);
+            return jsonToState(jsonObject);
         } catch (Exception e) {
-            System.out.println("Error al convertir JSON a com.gamehub.core.Manager: " + e.getMessage());
             return null;
         }
-        return manager;
     }
 }
