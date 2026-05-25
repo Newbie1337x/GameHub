@@ -17,14 +17,16 @@ public class Main {
 
         ApplicationContext context = new ApplicationContext();
 
-        // Create default test user
-        context.getAuthService().register(new User("a", "a"));
-
         // Load existing state
         var state = JsonUtil.leerEstado();
         if (state != null) {
             context.getAuthService().getAllUsers().addAll(state.users());
-            // Optionally merge achievements if they are dynamic
+            context.getStorageService().load(context.getAuthService(), context.getAchievementService());
+        }
+
+        // Create default test user "a" only if not already present
+        if (context.getAuthService().findByName("a").isEmpty()) {
+            context.getAuthService().register(new User("a", "a"));
         }
 
         SwingUtilities.invokeLater(() -> {
